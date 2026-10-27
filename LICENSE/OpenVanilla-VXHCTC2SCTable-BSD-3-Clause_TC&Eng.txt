@@ -1,0 +1,58 @@
+OpenVanilla 繁體轉簡體資料表 BSD-3-Clause 授權與來源聲明（中英對照）
+
+原始來源檔案：ModulePackages/OVOFHanConvert/VXHCTC2SCTable.c
+
+本文件保留該檔頭的完整授權條款及資料衍生來源註記。
+
+中文譯文僅供閱讀參考；如中英文內容有歧義或不一致，以英文原文為準。本譯文不變更原文的授權條件。
+
+The Chinese translation is provided for reference only. In the event of any ambiguity or inconsistency between the Chinese and English texts, the original English text shall prevail. This translation does not modify the terms of the original license.
+
+--------------------------------------------------------------------------
+
+【中文參考譯文】
+
+VXHCTC2SCTable.c：繁體中文轉簡體中文的轉換資料表。
+（VX 為 Vanilla OS X 的縮寫，沿用自 OpenVanilla 0.6.x。）
+
+著作權 (c) 2004-2007 The OpenVanilla Project (http://openvanilla.org)保留所有權利。
+
+在符合下列條件的前提下，允許以原始碼或二進位形式重新散布及使用本軟體，無論是否經過修改：
+
+1. 重新散布原始碼時，必須保留上述著作權聲明、本條件清單及下列免責聲明。
+
+2. 以二進位形式重新散布時，必須在隨附的文件及／或其他資料中，重現上述著作權聲明、本條件清單及下列免責聲明。
+
+3. 未經事先特定書面許可，不得使用 OpenVanilla 或其貢獻者的名稱，為衍生自本軟體的產品背書或宣傳。
+
+本軟體由著作權人及貢獻者依「現狀」提供，不提供任何明示或默示的擔保，包括但不限於適售性及特定目的適用性的默示擔保。
+
+在任何情況下，著作權人或貢獻者均不對因使用本軟體而以任何方式產生的任何直接、間接、附帶、特殊、懲罰性或衍生性損害負責，包括但不限於購置替代商品或服務、使用上的損失、資料或利潤損失，或營業中斷。
+
+前述免責適用於損害的任何成因及任何責任理論，無論係基於契約、嚴格責任或侵權行為（包括過失或其他情形），即使已被告知可能發生此類損害，亦同。
+
+原檔所載資料來源註記：
+本資料衍生自 Perl 的 Encode::HanConvert (0.31)。
+著作權 (c) 2002-2004 Autrijus Tang。
+
+--------------------------------------------------------------------------
+
+【英文原文】
+
+VXHCTC2SCTable.c: Traditional Chinese -> Simplified Chinese conv. table
+(VX is abbr. for Vanilla OS X, a legacy from OpenVanilla 0.6.x)
+
+Copyright (c) 2004-2007 The OpenVanilla Project (http://openvanilla.org)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of OpenVanilla nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSEARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The data is derived from Perl's Encode::HanConvert (0.31), Copyright (c) 2002-2004 by Autrijus Tang
