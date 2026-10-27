@@ -1,0 +1,49 @@
+OpenTPM 開放原始碼與第三方聲明
+
+未經特定書面許可，不得使用 Yahoo! Inc. 或其貢獻者名稱為 OpenTPM 或衍生產品背書或宣傳；Yahoo／KeyKey的名稱、商標與圖示不因本聲明之內容而取得使用權。
+
+其他元件（包括 OpenVanilla、各輸入法表格與資料資產）仍依其個別檔頭、NOTICE 或授權文件處理。
+--------------------------------------------------------------------------
+Yahoo! KeyKey BSD-3-Clause 授權條款（繁體中文參考譯文）
+
+以下譯文僅供閱讀參考，授權內容以後附的完整英文原文為準。
+本條文適用於依該授權提供的 Yahoo! KeyKey 程式碼；其他元件仍依各自的授權文件處理。
+
+著作權 (c) 2012 Yahoo! Inc. 保留所有權利。
+
+在符合下列條件的前提下，允許以原始碼或二進位形式重新散布及使用本軟體，無論是否經過修改：
+
+1. 重新散布原始碼時，必須保留上述著作權聲明、本條件清單及下列免責聲明。
+
+2. 以二進位形式重新散布時，必須在隨附的文件及／或其他資料中，重現上述著作權聲明、本條件清單及下列免責聲明。
+
+3. 未事先取得 Yahoo! Inc. 的特定書面許可，不得使用 Yahoo! Inc.或其貢獻者的名稱，為衍生自本軟體的產品背書或宣傳。
+
+本軟體由著作權人及貢獻者依「現狀」提供，不提供任何明示或默示的擔保，包括但不限於適售性及特定目的適用性的默示擔保。
+
+在任何情況下，著作權人或貢獻者均不對因使用本軟體而以任何方式產生的任何直接、間接、附帶、特殊、懲罰性或衍生性損害負責，包括但不限於購置替代商品或服務、使用上的損失、資料或利潤損失，或營業中斷。
+
+前述免責適用於損害的任何成因及任何責任理論，無論係基於契約、嚴格責任或侵權行為（包括過失或其他情形），即使已被告知可能發生此類損害，亦同。
+--------------------------------------------------------------------------
+
+Yahoo! KeyKey BSD-3-Clause 授權條款（英文原文）
+
+Copyright (c) 2012, Yahoo! Inc.  All rights reserved.
+
+Redistribution and use of this software in source and binary forms, with or without modification, are permitted provided that the following
+conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the
+  following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+  following disclaimer in the documentation and/or other materials provided with the distribution.
+
+* Neither the name of Yahoo! Inc. nor the names of its contributors may be used to endorse or promote products
+  derived from this software without specific prior written permission of Yahoo! Inc.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--------------------------------------------------------------------------
+
