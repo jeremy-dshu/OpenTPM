@@ -21,8 +21,8 @@ OpenTPM 自行開發且有權以 BSD-3-Clause 提供的程式碼，依下列文�
 | --- | --- | --- |
 | Yahoo! KeyKey 中依 BSD-3-Clause 提供的程式碼 | Copyright (c) 2012, Yahoo! Inc. All rights reserved. | [YahooKeyKey 授權條款（中英對照）](LICENSE/YahooKeyKey_license_TC%26Eng.txt)；其他檔案另依其檔頭及原始 `COPYING` 說明處理 |
 | OpenVanilla 的 `OVUTF8Helper.h`、`OpenVanilla.h`、`OVFrameworkInfo.cpp` 等具有相同原始授權聲明的檔案 | Copyright (c) 2007-2010 Lukhnos D. Liu | MIT；[原始聲明與中文參考譯文](LICENSE/OpenVanilla-MIT_License_TC%26Eng.txt) |
-| OpenVanilla 的 `OVKey.h` | Copyright (c) 2007-2010 Lukhnos D. Liu and Weizhong Yang | MIT；[完整原始聲明與中文參考譯文](LICENSE/OpenVanilla-OVKey-MIT-%E4%B8%AD%E8%8B%B1%E5%B0%8D%E7%85%A7.txt) |
-| `VXHCTC2SCTable.c` 繁體轉簡體資料表 | Copyright (c) 2004-2007 The OpenVanilla Project；檔頭另註明資料衍生自 Perl 的 Encode::HanConvert 0.31，Copyright (c) 2002-2004 by Autrijus Tang | [完整 BSD 條款、來源聲明與中文參考譯文](LICENSE/OpenVanilla-VXHCTC2SCTable-BSD-3-Clause-%E4%B8%AD%E8%8B%B1%E5%B0%8D%E7%85%A7.txt) |
+| OpenVanilla 的 `OVKey.h` | Copyright (c) 2007-2010 Lukhnos D. Liu and Weizhong Yang | MIT；[完整原始聲明與中文參考譯文](LICENSE/OpenVanilla-OVKey-MIT_TC%26Eng.txt) |
+| `VXHCTC2SCTable.c` 繁體轉簡體資料表 | Copyright (c) 2004-2007 The OpenVanilla Project；檔頭另註明資料衍生自 Perl 的 Encode::HanConvert 0.31，Copyright (c) 2002-2004 by Autrijus Tang | [完整 BSD 條款、來源聲明與中文參考譯文](LICENSE/OpenVanilla-VXHCTC2SCTable-BSD-3-Clause_TC%26Eng.txt) |
 
 以上檔案在原始來源中的位置包括：
 
