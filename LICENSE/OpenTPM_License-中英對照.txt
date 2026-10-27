@@ -1,14 +1,10 @@
 Open Typing Machine (OpenTPM) BSD-3-Clause 授權條款（中英對照）
 
-【語言效力聲明 / Language Precedence】
-
 本文件以中文版本為準，英文譯文僅供參考。如中英文內容有任何疑義、歧義或不一致，均以中文版本為準。
 
 The Chinese version of this document shall prevail. The English translation is provided for reference only. In the event of any ambiguity, discrepancy, or inconsistency between the Chinese and English versions, the Chinese version shall prevail.
 
 --------------------------------------------------------------------------
-
-【中文正文 / Chinese Text】
 
 Open Typing Machine (OpenTPM) BSD-3-Clause 授權條款
 
