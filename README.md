@@ -11,6 +11,7 @@ Open Typing Machine (OpenTPM)依照字面意義，這就是一個開放的輸入
 
 因為作者最常使用的作業系統是Windows，所以這個平台目前是只有開發符合Windows 10以後的輸入法TSF架構。
 所以OpenTPM是可以在Windows 10以後TSF架構版本使用。
+在package下載的時候，會同時下載這個平台同時發佈的最新「輕鬆詞庫」及「全字庫倉頡」輸入.cin檔案
 
 這個平台的程式碼是使用Visual Studio C++語言編碼完成，但仍有使用第3方的程式碼，例如：Yahoo keykey及Open Vanilla。
 Yahoo keykey、Open Vanilla及其他第3方的授權約定請參考LICENSE資料夾。
