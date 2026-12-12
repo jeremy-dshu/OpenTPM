@@ -1,0 +1,1093 @@
+{
+  "Version": "1.4.26.1",
+  "SourceRelease": "release-1.4.26.1-20261212",
+  "OriginalSourceFiles": 217,
+  "OriginalSourceContentsUnchanged": true,
+  "Files": [
+    {
+      "Path": "Source/COPYING",
+      "Bytes": 298,
+      "SHA256": "EC6F269286F621CB61DDD0E4FBD9B712E8C421F93A070810362F7C27EF9C3858"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Assets/OpenTPM-InputMethods.ico",
+      "Bytes": 313398,
+      "SHA256": "1ACA6E987B2B7A0576B517F86A66C4F79B826F743DC1C9F27EAEA9A073584854"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Assets/OpenTPM-logo.png",
+      "Bytes": 28521,
+      "SHA256": "DF155B357A9361056B505D2F2CE383ED6313FB7987642159D1B500A50629D105"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Assets/OpenTPM-Uninstall.ico",
+      "Bytes": 313398,
+      "SHA256": "73A75A0FD44366F2E958E960A2F46348D86748FE29998FB43BBC0F20B0502A3D"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Assets/OpenTPM.ico",
+      "Bytes": 313398,
+      "SHA256": "7F2C02CF22EAE8384F8EC84C30A2747F115C6C57E44FA8D4C12ED6BFEC4C5E28"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-InputMethods-Preview.ps1",
+      "Bytes": 1794,
+      "SHA256": "A682046F684BECFDABACE85D3B09355F44B74ED54513209E49061306A316372F"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-InstallerPayload.cmd",
+      "Bytes": 2301,
+      "SHA256": "6FCAF6A996958943E7B27AC2A68C25622D759B9FCC77729DCE692EAB88AC65FB"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-Preview.ps1",
+      "Bytes": 2428,
+      "SHA256": "966EED9BE0ED7D9E5EA795E7D8D969E992B3BCBBBD791C633E5B2188362DCBF9"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-Setup.ps1",
+      "Bytes": 8933,
+      "SHA256": "002F5FD2C1E8169B6A72F327F2AE36FB66CCE4D5709207046A6C7770AF7E7DD9"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-Uninstall-Preview.ps1",
+      "Bytes": 1065,
+      "SHA256": "747CAF11E2C41505BCB3ABBF34447DC59B75F2A908BB363B0B5ABF80FF2C82AA"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-Uninstall.ps1",
+      "Bytes": 1137,
+      "SHA256": "E0C001274267C7DA8CF5477663F52B813159351B2ABF6D19DC8F1A9B0F0F7BE9"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Build-UninstallRepair.ps1",
+      "Bytes": 1917,
+      "SHA256": "E925787ECBDDE518575463277D32D9BFEE40A094D41AA39CCB492A8DA1E6D975"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/New-LocalCinUpdateShortcut.ps1",
+      "Bytes": 3107,
+      "SHA256": "07FAEBDF88D3BC8902A46016B7ACB3E91D8677E9D67F746B2157100874D44868"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-InputMethods-Preview.iss",
+      "Bytes": 20607,
+      "SHA256": "F46254494C8C5540FF057169139D2EE66D53B51C45A3BC05004E80B0B62AF8AF"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-InputMethods.iss",
+      "Bytes": 28580,
+      "SHA256": "DC5460545867B07C34506E5FF74A0EF4D7D913FDBA338F6C3D3D79E5A164FF6F"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Legacy-Removal.iss",
+      "Bytes": 4192,
+      "SHA256": "4144C095AE76494DF197F89FA04B708926F6CDB3744DCD2FCC0AFF39D5CF92EB"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Preview.iss",
+      "Bytes": 24017,
+      "SHA256": "559D8E44A2C986839429F327AA6D6A3D14FBE1B279284BB3DBD9D67FEEC55AF5"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Remove.iss",
+      "Bytes": 23560,
+      "SHA256": "C728CD252D5AD1C544C9D9012D11EBA2C866E374EDF1C3247467C80CF837F35B"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Repair-Uninstall.iss",
+      "Bytes": 3234,
+      "SHA256": "4D8729B691F60CD610FE54E00927DF6C5BCE60D4A9A62B6761D15C82257363C9"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Setup-Transaction.iss",
+      "Bytes": 17121,
+      "SHA256": "073433E6884386FF406AB8986C0E9DCF6CC2DECEDAA3435019D9F82957927688"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Setup.iss",
+      "Bytes": 21363,
+      "SHA256": "DAED274B0EC8BE54132A2028F1DE6C19116DC7EA27F432F2A43094B0193E923A"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Uninstall-Events.iss",
+      "Bytes": 1955,
+      "SHA256": "90C7AA690472100EF739DA745FC754C849E482B07925730EE0A28B6481E2E4D7"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Uninstall-Preview.iss",
+      "Bytes": 19922,
+      "SHA256": "5ED53568581B6273C3AC87A07973CEB2F14612A41C503C7DAB95A3444F0FA898"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Uninstall-Route.iss",
+      "Bytes": 2682,
+      "SHA256": "A9DBED5E1E6E5A6BA406A914FE66FEC897FF43DCC7BAAAA71FE84B8045D24DEC"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Uninstall.iss",
+      "Bytes": 24719,
+      "SHA256": "CE6FAC9F2096A34D6EEF11A85A4892EDA5BD688DE02DAD3CBB4B40606AD51F05"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Upgrade.iss",
+      "Bytes": 6631,
+      "SHA256": "2680D454CC916A050AD91905786FF277F0D0C4D43D3A821F6D91DA0FD58FA0C6"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Wizard-Logo.iss",
+      "Bytes": 1564,
+      "SHA256": "C510FFB326C2843AF6B89F39AA195B341E97A5B03A0556771BD3C4C88AB9499D"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/README-InputMethods-Preview.md",
+      "Bytes": 2441,
+      "SHA256": "202D03301D6C70E8436B797B7455E97311222E6B422F140B210CE383301492E8"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/README.md",
+      "Bytes": 7841,
+      "SHA256": "534DC894ADB41704C5563EE7E639E3B10D24A6C339A737D99B2D502A40D9597C"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/ReleaseNotices/INSTALL-NOTICE.txt",
+      "Bytes": 1692,
+      "SHA256": "400E23EAF4586DABBDF1C064E8275982762C2627D9F23400D46AE3FBF64A2DCC"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/ReleaseNotices/OPEN-SOURCE-NOTICES.txt",
+      "Bytes": 2638,
+      "SHA256": "41F36E8A1167F9D9864982B9BF1B6D27B90303E2D165AAE31E314495B432A4B4"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/ReleaseNotices/UNINSTALL-NOTICE.txt",
+      "Bytes": 2534,
+      "SHA256": "B7D2FA8561323CB4D59589C98798EE002B81FDF06FC5AA4A4D224974C20AE63C"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-InputMethods-Preview.ps1",
+      "Bytes": 2898,
+      "SHA256": "BF700E2F68AE899094172EEDA9F3DE137F6FDCA5F5B03146E70CF0B094EE452C"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-InputMethods.ps1",
+      "Bytes": 3487,
+      "SHA256": "03F05FE4B55F1E7D59CEC49489BA9ACA4358148EFFC1DADC2F59EC2E99AEE1DC"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-LegacyRemovalQueue.ps1",
+      "Bytes": 8822,
+      "SHA256": "06FBC56B2ED31C0010A6C2B3B6904A771E58C6759A736D3AB51630938C11E4B0"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Preview.ps1",
+      "Bytes": 5624,
+      "SHA256": "13068CD715B0AEB3256F3ECC8FAC5016E19250380E3160EB7A5002270CA8252D"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Removal-Flow.ps1",
+      "Bytes": 17219,
+      "SHA256": "6120C709398DF43A82CB76943FF89CB3B9C084E8475BE3631D4B853F68BC184D"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Setup.ps1",
+      "Bytes": 10695,
+      "SHA256": "AC0C829D476E219462AA8B83A1271C9411C15D35567EB4DCE0C5FB8AD76D2DF0"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Uninstall-Preview.ps1",
+      "Bytes": 2984,
+      "SHA256": "4C796EBE0DDA8C241818A4ED968C4A9847A75FC48578D41FDD1420390B29EC0C"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Uninstall-Route.ps1",
+      "Bytes": 6842,
+      "SHA256": "C4DB1AF1308647B24BDACFB881BF0A5FFAF4AF31197473C115B51070B58ABFD4"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Uninstall.ps1",
+      "Bytes": 1264,
+      "SHA256": "4988F872C3F0F1A1777B85950A5394298186C88F348984842A643E58227C31B9"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-UninstallRepair.ps1",
+      "Bytes": 11831,
+      "SHA256": "986DCBDD722D0FDF7C68A7624E9E7DBDA43787EDA94786CCA23F976144886EA6"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Test-Upgrade.ps1",
+      "Bytes": 21083,
+      "SHA256": "15B1C9C8A131B10478FD0AF6D685CAF454EE44CBEBBCD32791A36F5866372B41"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Write-RemovalManifest.ps1",
+      "Bytes": 849,
+      "SHA256": "55AB15A6EF43F5D931792F10721C19E0C2ACE0AA98B114134D117BA9327FE61D"
+    },
+    {
+      "Path": "Source/Distributions/OpenTPMInstaller/Write-UpgradePlan.ps1",
+      "Bytes": 1048,
+      "SHA256": "A8DE9F0C57AC7656CFFFF26B2A4D69393DE63F73799699B997CFBA23A8184247"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OpenVanilla.h",
+      "Bytes": 3475,
+      "SHA256": "CA51235EC23A3C9FCEB691D2DB32E7BF4BAACCDBDBB9A1EBA5607DB314B07A30"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVAroundFilter.h",
+      "Bytes": 1591,
+      "SHA256": "B0230DD79073E62B2737B2E04D0D05EB6237296658B962415F44B775761174E0"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVBase.h",
+      "Bytes": 1434,
+      "SHA256": "C957DD31352D2C201646126CE2588669106011E3843BAC3B2B38C1BF1B98F699"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVBenchmark.h",
+      "Bytes": 2696,
+      "SHA256": "A7F6437188CF3605332E4CC66A1FB9E35E0FDCAC76D268101C03A6334851DA17"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVCandidateService.h",
+      "Bytes": 7326,
+      "SHA256": "66D85810AD5BEB3DB3AD0EA04232433392DC3BE70DA78B640C34E766B28A4BBB"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVCINDatabaseService.h",
+      "Bytes": 6782,
+      "SHA256": "975D2C9E6B6117448E9584F6AD7EA4C106F1B51DE28872FBA010E127354AA68D"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVCINDataTable.h",
+      "Bytes": 26213,
+      "SHA256": "D0329B4C98F7176BF6FDC183078ADF8D0F5F4B96D0927A204FA6E3ADDAF12426"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVCINToSQLiteConvertor.h",
+      "Bytes": 4669,
+      "SHA256": "3B68AAA162E09FE6104D9AF4BE0997B981DA58BCDD3592CC5DEA32EF60519AA5"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVDatabaseService.h",
+      "Bytes": 4020,
+      "SHA256": "BC471073D1F8A70984176D098C2656B48ECF4A0380C56EEB198DD69FAD8CFB1E"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVDateTimeHelper.h",
+      "Bytes": 4099,
+      "SHA256": "DDBD040188DF4D23350514F3D1E3E6C9B3B74E07DBF6BF80680B840013ADCDBF"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVEncodingService.h",
+      "Bytes": 2931,
+      "SHA256": "BA31D2165FA2D04BEB8FDD41992FAF685F67DEF2B91C430EF8BA2B781FEAAD8C"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVEventHandlingContext.h",
+      "Bytes": 3947,
+      "SHA256": "E3D6CC0CA10FFDE237747F69E5C8DFAFE6191EA2AD8622156AE94726FD00D2E2"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVException.h",
+      "Bytes": 1481,
+      "SHA256": "5E16A1E9460C3FD4ACEB64E9DB28605E4C5C80401221B9ED3DFAAF0EE58ABFBD"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVFileHelper.h",
+      "Bytes": 22398,
+      "SHA256": "6FC8B4BFA678888E28C30F74E7C6A923FE8BEB868BB114F656D9BE2061FC273F"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVFrameworkInfo.h",
+      "Bytes": 2845,
+      "SHA256": "DAB1ACCB7DEA060104CE4B94A903145C0F7001A8AFC1E0843261B4D2B2DB678F"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVInputMethod.h",
+      "Bytes": 1570,
+      "SHA256": "77E34D1A9C0C0F362A521B717F744B40DF1BE71E754C324E3C93F59F168F88DE"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVKey.h",
+      "Bytes": 9564,
+      "SHA256": "33B3A35CC5FE29C5644A3A048D7F8DEFEE82AC4FCC37FC59D33C9FC7D9AA1EAD"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVKeyPreprocessor.h",
+      "Bytes": 1587,
+      "SHA256": "0CE48FA2B561F04C371C2F9309DF6339337D0663407E7427E5E57AF3F42842F9"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVKeyValueMap.h",
+      "Bytes": 5763,
+      "SHA256": "9AC1FDB96A193959D89EF43F4E8A51DC4BCD07990F165B9190A8BD6C004999E3"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVLoaderBase.h",
+      "Bytes": 1780,
+      "SHA256": "8E1D3D38D8D3F7FEA803F61CCF61D67842A5A91FF1CCAD8997E902A61176BCEF"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVLoaderService.h",
+      "Bytes": 4688,
+      "SHA256": "9A4B1FAD92DE52B14859C606871F4CF78C6D593460644B080E81827E2019B467"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVLocalization.h",
+      "Bytes": 4168,
+      "SHA256": "245634857F95D00B4B652D1DEB926D55D66E6B050260222FD3791D5C7EE51620"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVModule.h",
+      "Bytes": 4109,
+      "SHA256": "F0CAACDB3327347FE120E1A04BEFF1F8B6802CA769268185956E4F104AC2FB9C"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVModulePackage.h",
+      "Bytes": 3122,
+      "SHA256": "FD61A4BF81AD872BB4325BBC20FE9D3D342271A731EF5F9D8124F085216074AD"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVOutputFilter.h",
+      "Bytes": 1575,
+      "SHA256": "35BEDD142F232068231D15D64DC2A1B81798E2003210093DC135D13BC95F02EC"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVPathInfo.h",
+      "Bytes": 2162,
+      "SHA256": "73E082AC0E2A0FAEFE397B8E2E6DAEEAA88FE7BD7AB0B38F3CCC3AEC8517A9D2"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVSQLiteDatabaseService.h",
+      "Bytes": 9126,
+      "SHA256": "99A56095CCCBA4BC1A70B90D372B5B88954D8D37DDA9AB0F7CD90BE764342190"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVSQLiteWrapper.h",
+      "Bytes": 8539,
+      "SHA256": "EC5E9B3F6EFE2FD4A6BDFDDFA30B69F3650AF4279D0228CF8C5634581F122081"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVStringHelper.h",
+      "Bytes": 7416,
+      "SHA256": "51A98174C645272D11674378A3712C4A0F4CC201F1A746793B8422B200FA9402"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVTextBuffer.h",
+      "Bytes": 4539,
+      "SHA256": "2B262104DF4DE566A47D90C05486EB222E82A56A92B6D26D662C879354C11C4F"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVUTF8Helper.h",
+      "Bytes": 7712,
+      "SHA256": "D3AD9CF89A70427A83CF3A622FAE702595CCF8327BB87CBCD420CC50E54E8DCA"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Headers/OVWildcard.h",
+      "Bytes": 7884,
+      "SHA256": "7DDC71440CBB4EBB19837A986C9DB85D4E2AC456D647D256628D999B2A02F816"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/OpenVanilla.vcxproj",
+      "Bytes": 10170,
+      "SHA256": "34ECFDCC5E3E1B090D7B487909186DB2032A112FC3F87CDB390B0C9F7E26888C"
+    },
+    {
+      "Path": "Source/Frameworks/OpenVanilla/Source/OVFrameworkInfo.cpp",
+      "Bytes": 1735,
+      "SHA256": "7995F105ABD565DAD15B47530819600122036B99641D13D293BDCC2F7DC6E32F"
+    },
+    {
+      "Path": "Source/InputMethods/Generic/GeneralProfile.ico",
+      "Bytes": 313398,
+      "SHA256": "68C933CA4B022DA9920C994EA0950EE880A8868A0423686B6567B4E93BF62E65"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/About/copyanouce_eng.txt",
+      "Bytes": 2315,
+      "SHA256": "F90E209AAE66972403E74A5F90C865DEBE1C4E2C0F9E15406D072B8047CE086D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/About/coyanouce_ch.txt",
+      "Bytes": 1724,
+      "SHA256": "472211D34CB9EB6B6FEE2A49148C9A075706E44214F9EA83149D79D9DF23B812"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/CnsCangjie/CangjieProfile.ico",
+      "Bytes": 303622,
+      "SHA256": "3328111CBE4978F8407FAE04526251771568AC094CF0A967258C2C7B0A23F211"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EasyInputCapsLock.ico",
+      "Bytes": 30650,
+      "SHA256": "1914F0789E98B1BC8A830F3A98CA7097A055E58ED830D6A05252CA0EEB187600"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EasyInputProfile.ico",
+      "Bytes": 303622,
+      "SHA256": "F90E64E29AF4D3BA890F936B47126B53103767B0EF6E428F8638BC68B7BF8C8F"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EnglishFullWidth.ico",
+      "Bytes": 16528,
+      "SHA256": "61F9EC83910ACDE5EFE7DB52292B94BA09E35F75B9F546554880D042406CBF0D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EnglishFullWidthCapsLock.ico",
+      "Bytes": 20617,
+      "SHA256": "D4264E87BB49E09AE3F0C83E67837907E5C2E3C256A36052142A7F7F79B67032"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EnglishHalfWidth.ico",
+      "Bytes": 13854,
+      "SHA256": "A69C80E49B45509FCD22440574C5FAB6A1057735A483B336F052708E1D734796"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/EnglishHalfWidthCapsLock.ico",
+      "Bytes": 20348,
+      "SHA256": "416AC19B10DD45C98E26EFBD4B7A578DBAAAF5A6D7E034B78E3FB4B086BA4394"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/SimplifiedFullWidth.ico",
+      "Bytes": 27601,
+      "SHA256": "A46BD857ECFEA73450592118AEA4985D0D3A6F7F46E4270CDB551C281B121759"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/SimplifiedFullWidthCapsLock.ico",
+      "Bytes": 31627,
+      "SHA256": "FE87F0346EAB9A34C1A2E20253FB0AE296E5766C2E1EB0FCB3FAC2927E3964A5"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/SimplifiedHalfWidth.ico",
+      "Bytes": 25574,
+      "SHA256": "A9A6A94273F90648F29DCCA0F7CE9861A52A052772059E527B1071CD88DD1459"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/SimplifiedHalfWidthCapsLock.ico",
+      "Bytes": 31298,
+      "SHA256": "8E26B1C1485A1879D880E569AD385A159442899002A6107C90C279010109C064"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/TraditionalFullWidth.ico",
+      "Bytes": 50892,
+      "SHA256": "9E36FF1B6750137EB0C4C16EA9212CA06B1DB7140756336F772A480BF1380F3C"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/TraditionalFullWidthCapsLock.ico",
+      "Bytes": 50634,
+      "SHA256": "F3F68151492F9BE65D7B0F441EA4C2499A49173B053264353DFE6576F7D4A8FE"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/TraditionalHalfWidth.ico",
+      "Bytes": 42993,
+      "SHA256": "E7B4CFC63C2D8EDA34C495E7D27A8D378097755B4E5C084C2CE0522182F6040D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Assets/TraditionalHalfWidthCapsLock.ico",
+      "Bytes": 46116,
+      "SHA256": "C9FB3477732D75D30779482561E55950C69B027A0862120E1759C945B64F9317"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Build-Release.cmd",
+      "Bytes": 6847,
+      "SHA256": "61DEFDC49D472CC5AD7B77A5E1575B8B474F15294F2DA240A54400E26B5B993A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateListUIElement.cpp",
+      "Bytes": 8183,
+      "SHA256": "3E1B86C80F0C4E1A6724168CDD147A414168B9A260959F51DCEE61FDE51DD4F5"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateListUIElement.h",
+      "Bytes": 2704,
+      "SHA256": "61C6CEAFF4F699226B614703BCDC994BC093527EE668919C88E518F0AC14C308"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateWindow.cpp",
+      "Bytes": 20254,
+      "SHA256": "30BE702E97014D0E319D6E7D7D9303CB4D019C1150EC37C67B495574368A83C2"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateWindow.h",
+      "Bytes": 2614,
+      "SHA256": "E5F945276A48628EE0D5C761AD1408D341AB85F54E47EFB579AC31A57DFE71EE"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateWindowCinSmoke.cpp",
+      "Bytes": 5739,
+      "SHA256": "22F7F544D539ACA0DB568232B9C08CBFB72EC0DA9C12C7B6D6FAF54A762FE5B6"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateWindowHarness.cpp",
+      "Bytes": 2987,
+      "SHA256": "573FACE152B13673A8113E1A9B5A479104638C8A2059FC71EB3EC21B8D87F89B"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CandidateWindowSmoke.cpp",
+      "Bytes": 931,
+      "SHA256": "B3C250DA12A961355AB7D0581F9DA146713C72EB50FC9B88BE199ED9470C6D9A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinCompositionErrorTest.cpp",
+      "Bytes": 5959,
+      "SHA256": "6020E7635A591CC6D0A6C3ED00BE761436F0DE77078CCB2F904DEB31C437872A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinCompositionRecoveryTest.cpp",
+      "Bytes": 5638,
+      "SHA256": "C0803261302525DACC7C3FF36568583516EC6A77016CF0A91FAA72A8882B78C7"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinDualSelectionKeyTest.cpp",
+      "Bytes": 3933,
+      "SHA256": "C2DD554C98C0F505621AC5A354DAE7BA3D9F087337E3F43F80F9A3CBC26A39B8"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinInputConfiguration.h",
+      "Bytes": 5843,
+      "SHA256": "DB36D5C6B087906E06145AB047AA1B9915A175631FC58533472D72B1913C95C0"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinInputMethod.h",
+      "Bytes": 3456,
+      "SHA256": "EEEA07D1BA745DEF7098866FA7A816E6ADBF0FA7D823E6EA232851D27EE2CBA8"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinKeyNameTest.cpp",
+      "Bytes": 6484,
+      "SHA256": "13F65526CB07777851FDB1BDBE3B3E5EC8D12DE3E238770C98683D7AA016D160"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinReloadTests.vcxproj",
+      "Bytes": 6790,
+      "SHA256": "6159A4131AFE68142B1E57899420F819C530EA72AEB77041A9188E8C421D2DC8"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableCrypto.cpp",
+      "Bytes": 18900,
+      "SHA256": "2EF1D6BA14DF0B4E212229202BEF5BECE382A3917661992E65DD13659B526669"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableCrypto.h",
+      "Bytes": 559,
+      "SHA256": "15E3F9C176B69805B317724699ACBDEC7E9B4AD7825FB8E073C75C17011F1E5B"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableCryptoTest.cpp",
+      "Bytes": 3062,
+      "SHA256": "C517B30155A839E6C951687377C878899B496F78750CE8BE156148CD3426B4D7"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableCryptoTest.vcxproj",
+      "Bytes": 2427,
+      "SHA256": "20BFEE3E0BC16C143BFBC46A082327A23F34E49711800865EB52836DC46B4C3A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableEngine.cpp",
+      "Bytes": 13062,
+      "SHA256": "BC2E6B36165E5FC4097C09F3C1C6A9CE9AA69ED21041B01CCF3942088957350D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableEngine.h",
+      "Bytes": 2444,
+      "SHA256": "CDF3DD31AFBFCE7623E6DA183E8EDAAA7E6997AADD929579D6BF5CDE96A8C341"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableEngineTest.cpp",
+      "Bytes": 2255,
+      "SHA256": "1AD2D8706531D964B4B8F56AB0655AFAB36D1AFBAE277E950424C22506AB4D8E"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableMigration.cpp",
+      "Bytes": 943,
+      "SHA256": "A5A7902C35B4DF39DDE97D3972A7CF4E5F381A4A24917726E182AF55C00ADF76"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableMigration.vcxproj",
+      "Bytes": 2153,
+      "SHA256": "1F7F2F6662154DDE494DF089904E436C65C478ED178A8DEAD7293EB38821978D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableReloadTest.cpp",
+      "Bytes": 10141,
+      "SHA256": "0927304AEF4C98A6895376607FFFC49456551B02B70044321F6CB198FAFE6DDE"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableStorage.cpp",
+      "Bytes": 46291,
+      "SHA256": "B2389CE844DC15B703378F84A3E1EF03C971C8424451CEA2FF7920C72D2FFF1B"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableStorage.h",
+      "Bytes": 3162,
+      "SHA256": "6E6DFA6EFBA822110CF0D0780B01E55AA6946B424139842E35405F9D50B27AFD"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableStorageTest.cpp",
+      "Bytes": 10743,
+      "SHA256": "1D42B7F108DC27C55ED2E52E0098632E7530EE4139A5904E50694FDF40EA694A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CinTableValidation.h",
+      "Bytes": 12834,
+      "SHA256": "56637969B7C8182AC00A0812C34C3205640C17F2135E7EE11783BA00CF8DE7CB"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/ClassFactory.cpp",
+      "Bytes": 1945,
+      "SHA256": "A4A7FA13A1F88DB534F33CEB11C0CFCFC800B9373D917E1DB150105B8D9430C5"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CompositionHintErrorTest.cpp",
+      "Bytes": 3371,
+      "SHA256": "4B7056441FD626119A46FCC25C3319F8941743AB8FFAD0F2C0843893A73EAFDC"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CompositionHintWindow.cpp",
+      "Bytes": 10378,
+      "SHA256": "A84E7F26A07975E6CF4E436CA39E037C0EE60AEACEB8EF87AA2B39DF88D22B44"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/CompositionHintWindow.h",
+      "Bytes": 2047,
+      "SHA256": "C36EB4FADFF3085F8CFA16B5B2A3FAB38E8EFB1638F4328CFAEBF3D1EF33FE57"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/DllMain.cpp",
+      "Bytes": 25192,
+      "SHA256": "9DBEED743B150CBD8C4CB70FB0BB1EEC8CF2BDDCEC7245EDD4503A3AC513F1C7"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Install-DefaultErrorSound.ps1",
+      "Bytes": 2944,
+      "SHA256": "1B8BE11EBAF0F65407F7DDECDEA68C9710FA5C8655D60B603EC3734778D4F16C"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/KeyKeyTSF.def",
+      "Bytes": 146,
+      "SHA256": "63A0EC43978519D9D2086613D2803BCC5B27257123B7B145BBE2CDEA203F116E"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/KeyKeyTSF.rc",
+      "Bytes": 4636,
+      "SHA256": "FDC5EC7826368A204CEBF0618384893BB1933D5BEA535E9405F0555E7C733749"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/KeyKeyTSF.vcxproj",
+      "Bytes": 9003,
+      "SHA256": "5164CAB42C9C59632CACA20BC125615C356E02999AD925FC3D86ACC300A7F576"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/KeyKeyTSFResources.h",
+      "Bytes": 1491,
+      "SHA256": "58B865B87F8A75B909B118F91B8E4C9D1DFF87AD2E8F177C86545B303F4BD6D3"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMInstallLayout.h",
+      "Bytes": 5476,
+      "SHA256": "2B2D25464D30EB650CA2AC81EDB4258EC4DA5B6975F3DCE4A7288B0992452B11"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMMethodManager.h",
+      "Bytes": 10362,
+      "SHA256": "5CB1615803FE13A6AF68C73E69C088AA4DACB3C04FA467BD879E19C41B90EF61"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMMigration.h",
+      "Bytes": 10898,
+      "SHA256": "D03CE8B44E7BC008FE3DAA88825EEF660C1CE0D06500BD703E90719D3638A511"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMMigrationRecoveryTest.h",
+      "Bytes": 11322,
+      "SHA256": "07E9D93F7B10B609035949345F29F3F30E668B49188EFDD4EF402A9681F19666"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMPersonalCleanup.h",
+      "Bytes": 29438,
+      "SHA256": "3873F518AC81AF84171EEF95A90BE1B3F108240CE371C28F2BAECE8532C15B9E"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMPersonalCleanup.ps1",
+      "Bytes": 7505,
+      "SHA256": "45DE319FFAACF61269FD76C59A52DAFEDC4CA7CC8FAC380117FAF9CA80B9D41E"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMPersonalCleanupTest.h",
+      "Bytes": 11220,
+      "SHA256": "0CDD6DDCCED6259C40783648727D1873129FE663F800EC6139B3C21D361800D8"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMRemovalLaunch.h",
+      "Bytes": 4743,
+      "SHA256": "821930DD95036388CB5DE34E2ACF7D7E1A09DED5B80506894EBC5221BDF086DE"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMSetupChecks.h",
+      "Bytes": 27392,
+      "SHA256": "E5DD8085AA8EA4B09C937482C2EA3AFA85FE4C12A5BA92D47B601DC2237A742D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUninstallCoordinator.cpp",
+      "Bytes": 68028,
+      "SHA256": "998A55A6180CFC26AAE8BF0A2B128BE95EB0CBB53DBB893F10398E438B603E64"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUninstallCoordinator.vcxproj",
+      "Bytes": 2480,
+      "SHA256": "AFF168152C5A010FCB7557A78AAFE3C56B1D302B20878E045CD2DAF54B5EF5B8"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUninstallTest.cpp",
+      "Bytes": 14902,
+      "SHA256": "35748C55D4B237B86D2157462C3ABBCAA72A9F124E378C531D7B3F59BE0C5B7C"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUninstallTest.vcxproj",
+      "Bytes": 1966,
+      "SHA256": "7390C954053546E1FE8C4E442ABB4868FCC0F60788666D0041AF3425717F8931"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUpgrade.h",
+      "Bytes": 33783,
+      "SHA256": "8D2C45E7DEF9165C8187B2F2BAE175074E4469F231429FCF87E81AEE79E6C340"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUpgradeTest.h",
+      "Bytes": 12273,
+      "SHA256": "DFC8CB25378BA0532F096FB0D59ADBB44C90A0BF0F136B7A50790CFB848E39BA"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserInputRemoval.h",
+      "Bytes": 5308,
+      "SHA256": "82EF8771359265985BBB07F1B7ACC14A4EE66FCDD2F66AC05EF981AE79D64253"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetup.cpp",
+      "Bytes": 33361,
+      "SHA256": "91D2404DD58F4CD5DB2AE4465645BE7901C0078DED3BC439FB4019EE95100284"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetup.rc",
+      "Bytes": 293,
+      "SHA256": "2DF8D5EA5A4DE573DDA7E218036234E4F3B8490957442CA3ACFF126CC260489A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetup.vcxproj",
+      "Bytes": 2658,
+      "SHA256": "5C6B3589C67EE942F206DCBD19DF3B9C3ACCEA64F5F9B3791C35760CE783D5FF"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetupTest.cpp",
+      "Bytes": 55300,
+      "SHA256": "BFFE0F0AE3F1B9E96B40164C0DC2F233E7036A55ECE42E9B0450CF2EF27D7CD5"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMVersion.h",
+      "Bytes": 246,
+      "SHA256": "4155ACBD15C0B13400901D216F654E87839AA092C743D7CD38E76EBD33472277"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMVersionResource.rc2",
+      "Bytes": 911,
+      "SHA256": "D86AF749C57D034EAEEB34D2D4023792101EFCDAD137CEB6DA3655BF808B4F4A"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/PasswordBackup-Removal-20261021.md",
+      "Bytes": 4217,
+      "SHA256": "ADA9533A6AA0EF3DDF360A09D9A3E65932EEBEE5FB026BBE26B0F7707A700792"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/PopupPlacement.h",
+      "Bytes": 7985,
+      "SHA256": "A56B9D393D6834F510DB7F57E62CED6E98CBF4F8C5141B446B7171C4392D697C"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/README.md",
+      "Bytes": 5619,
+      "SHA256": "BCFCA4AF1D851BCA894C39D7F87181A75B10F9D03AB2C49488C3E50287465E93"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/RegistrationRollback-Verification-20261021.md",
+      "Bytes": 7955,
+      "SHA256": "4DCB5043B8FD43C88405DE5F1FEE130D3221F5CD8317D302ABE2B1B40E29C4B3"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/SecureString.h",
+      "Bytes": 316,
+      "SHA256": "B3FC0C96419961C902288A5D7F3839895654DDA356CFC190DA73BB1BF1593564"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/Test-CinReload.cmd",
+      "Bytes": 2795,
+      "SHA256": "82989A4BB1A83030925928F6FA2A8FEDE109D1625F4DF7E5650CA1853CA36CC0"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfCommitCompositionTest.cpp",
+      "Bytes": 24534,
+      "SHA256": "B84AD16D30B839F378B1E20AF05DC536E65F2B32A594A9730FABD4361D2C11CD"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfCompositionRecoveryTest.cpp",
+      "Bytes": 40653,
+      "SHA256": "65EE85B9532EC0A10EE2032185C0747B2E3E97DB0CED396240A01D145E196D0D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfEngineSelector.cpp",
+      "Bytes": 8819,
+      "SHA256": "8DC2D74960F8590CBDB976C39CFD8E4A6CCAFB0AB206658B31EA9109D04621F0"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfEngineState.h",
+      "Bytes": 587,
+      "SHA256": "6A071204288FF858C858DE01E6C1725E7E836654CBB678D7DFBCE1674B3FE427"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfErrorSound.cpp",
+      "Bytes": 29600,
+      "SHA256": "DA4416283335C436CBD5CCD0A02BFADC4A3145663ADE736C922E8EE55D811C81"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfErrorSound.h",
+      "Bytes": 1549,
+      "SHA256": "7775235B01C2FFD57B983BE9BB0D75877F6C4D0535535743C2BB3BF0655046CF"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfErrorSoundTest.cpp",
+      "Bytes": 12411,
+      "SHA256": "BC759660A1490E3D8C062EF916BB1B6F25B438B1AEFCE1F27A38C1EED714B5D3"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfFocusCancellationRegressionTest.cpp",
+      "Bytes": 11783,
+      "SHA256": "8A1753CE33A307920F6A104D816609C0A7F640CD0F5EC6C7315236EAA2F2275C"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfFunctionMenu.cpp",
+      "Bytes": 17868,
+      "SHA256": "25747B5915BB742FBBDD00173CFC94BAE0B06E3F6DF21F8FAC8B91EE99EB4B88"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfFunctionMenu.h",
+      "Bytes": 1375,
+      "SHA256": "6FD97A13BCE75BAF2668F39A7AE83D678CD064F58B3F9F3751B735B9A2E99C28"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfFunctionMenuTest.cpp",
+      "Bytes": 50134,
+      "SHA256": "06F809B70F78EEC1DBB7408DC64A40A212C23B76FE8909D27FFAF6E8B9F86668"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfHanConvert.cpp",
+      "Bytes": 1126,
+      "SHA256": "87C24C0E2192CF28E24E291ADD5008A5D01AF4B9F06B540EB97CE62490F7AB9B"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfHanConvert.h",
+      "Bytes": 360,
+      "SHA256": "79030166DEB7C5520E2B1AFCEF1A477F60E63E93E7F8F54921AEB787BFA87DE1"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputMethodSwitchTest.cpp",
+      "Bytes": 29916,
+      "SHA256": "C6C0517E85A8B19AC06EF08F8EAC5A8B6D95BCF51C485119CA89E4B5CCCC1181"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeCompatibilityTest.cpp",
+      "Bytes": 12427,
+      "SHA256": "9B0E60DD152D8A9500F5608B445FF0345C3C7F50BA470E611F4273EB083D5946"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopePolicy.h",
+      "Bytes": 1096,
+      "SHA256": "5095F81BC590AC72886AEFF034DF6FC98AF249AB8E4EE2F845D4E9601322091F"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopePolicyTest.cpp",
+      "Bytes": 1086,
+      "SHA256": "ECB6C3C5A7FB0C444AE7510DBBEBE8A743BDCED98553F6D08F369769E2287742"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolver.cpp",
+      "Bytes": 146,
+      "SHA256": "0F5E2D5E2C4514BF8D56DDACFBA7E3039998B1D5FD6941DA80ECA7CEE4F15087"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolver.h",
+      "Bytes": 12352,
+      "SHA256": "7ECD27D30E3CC97D9A290D2A1BBBE1583533CB747728A7C6359F4594336F6F08"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolverTest.cpp",
+      "Bytes": 31135,
+      "SHA256": "C12186A62D25A13554736E9AE3ED3700D76DB394104561B554DCEFAC22988F08"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfKeyRouting.h",
+      "Bytes": 482,
+      "SHA256": "B2F741D625939B9749633C669E8BD5D7D920970574EFDBE9DBB026189C3F8EA6"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfLangBar.cpp",
+      "Bytes": 13509,
+      "SHA256": "8385A0977E54DE31C4E3388505DCA1D98FCCD1CE2ABF49B79A0E5EBA68A95D50"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfLangBar.h",
+      "Bytes": 1770,
+      "SHA256": "89B80AED4972D048417C1928670D68DFBFCC7B026455AE81C5EA6F1C4F574E94"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfMenuStyle.cpp",
+      "Bytes": 11074,
+      "SHA256": "6ED04EAF620D519758A8DF039C1A7A24ADA307F45AFA2D70F93F2E72610AC677"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfMenuStyle.h",
+      "Bytes": 2088,
+      "SHA256": "C00A0D051CB3DF9CF4B4EB3BF1732C8678D7BA53C1960CB07ADE257C56BCDB3B"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfMenuStyleTest.cpp",
+      "Bytes": 26031,
+      "SHA256": "88E390D6BCA37946A3F8F05283829532C751A4C5BAAE9653A631B71017A16E08"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfPopupAnchor.cpp",
+      "Bytes": 7417,
+      "SHA256": "3EE6F4E3B6C9EE3848A179A4FD9E4D1122EC3254516C0EE4A59F46722EF3A281"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfPopupAnchor.h",
+      "Bytes": 1040,
+      "SHA256": "A9D83FFA8ED31C6D812FCC30AA65D18A4D5645CC8AD10A2081CD2D81EAA9F423"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfProfileNameTest.cpp",
+      "Bytes": 7038,
+      "SHA256": "804B76E2039C0B756D6B35266D15EFEA4E69455EA6810EB406794AFD346C221F"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfRegistrationRollbackTest.cpp",
+      "Bytes": 34372,
+      "SHA256": "CABF1094CE5310EAB1BC8ABAFC35D06E9AC81F42949F4ECF6E2915DD5F141BD7"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfSecureMemory.h",
+      "Bytes": 1484,
+      "SHA256": "1A37D49A619E97EE0CCCBFB6369965905178CE2E9AC97B4F19F7C3451460980D"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfSecureMemoryTest.cpp",
+      "Bytes": 1181,
+      "SHA256": "3F205E0162D402718B524D19C36CA35BF39F0FC40C67F0C0DE73955FAC4C3535"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfSoundImportTest.cpp",
+      "Bytes": 17121,
+      "SHA256": "6F6AAFE998D0DFF02431941A523E8B581B2323212C671EF18C0AE4A004215A75"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfSoundPathTest.cpp",
+      "Bytes": 8260,
+      "SHA256": "B4F46E878CE1DCAEFDE36F44F5D7F9BE6E14CD2244C4EC4FE479D11B6C4F9C02"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTableReloadTest.cpp",
+      "Bytes": 17117,
+      "SHA256": "22F4E3432BA109F4A88C4E8A32371F03FB16652ADE997DF7D7D9F209DD6CB353"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTextService.cpp",
+      "Bytes": 121540,
+      "SHA256": "FBA670347621DC48FE3E845629EE087A715F10BEEC1FF1835FF27CC1460963B4"
+    },
+    {
+      "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTextService.h",
+      "Bytes": 12501,
+      "SHA256": "DE60C08FDA5A35BA36AFEC0E566A056F9B0021E023BA0ECE1C13F1BFE8DA6FD9"
+    },
+    {
+      "Path": "Source/ModulePackages/OVOFHanConvert/OVOFHanConvert.h",
+      "Bytes": 3457,
+      "SHA256": "B33381AFB164C091480888288E97EBFFCCD301CF8C5EF315FCD8F409D8657D47"
+    },
+    {
+      "Path": "Source/ModulePackages/OVOFHanConvert/OVOFHanConvertPackage.h",
+      "Bytes": 2206,
+      "SHA256": "138AC7CA0FE3744E5A5751FB7FC39C67E6DA2B97FEF37A81D5D06B1AF427BEC7"
+    },
+    {
+      "Path": "Source/ModulePackages/OVOFHanConvert/VXHCSC2TCTable.c",
+      "Bytes": 128059,
+      "SHA256": "FD88BDDDFD80DDAA0CC5426FE75735BDCFFEB8DE178333E86ADE8C4AB7F93AA7"
+    },
+    {
+      "Path": "Source/ModulePackages/OVOFHanConvert/VXHCTC2SCTable.c",
+      "Bytes": 49783,
+      "SHA256": "295DE431E686932E4634E8C2737D95A9D98D9341977E4C6D96B9FE80BAFEEC13"
+    },
+    {
+      "Path": "Source/ModulePackages/OVOFHanConvert/VXHCTC2SCTable.h",
+      "Bytes": 225,
+      "SHA256": "C725BB3496FCBE860E0476AD55973388C79097D7FEB99CFC731F8132CC203BED"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/Assets/chang_cin.ico",
+      "Bytes": 313398,
+      "SHA256": "D5809E389665744FAA4AC8D7E30EF0E80ACBFF7B1836E8EE67512EF1F75DEAFB"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/Cininput.cpp",
+      "Bytes": 16654,
+      "SHA256": "E812A2D6297ABC64B1DFC4F3FBD596509A83BAD318EE290CCABD21DD09A1BEB9"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/Cininput.rc",
+      "Bytes": 396,
+      "SHA256": "B94599A4A6EEA94AD76199D81F59B8C1394AA938E78C785DC4FD58D808B1223D"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/Cininput.vcxproj",
+      "Bytes": 6625,
+      "SHA256": "512E55AEFAF495F193FEE9B4A848A7AA201E5EEC373AA84162DE4CDCDA5BB5B2"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CininputStartup.h",
+      "Bytes": 965,
+      "SHA256": "BC588D89F487E72F2BE5175532C71A284E0DF5F750BB166AFE5D8A41B09373F0"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CininputUITest.cpp",
+      "Bytes": 5631,
+      "SHA256": "9FAECFB4317C3DE9FA0D75B8946B18CC65613366191CB69F0AC43CBD5D4AE8AC"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CininputUITest.vcxproj",
+      "Bytes": 841,
+      "SHA256": "4773978C2AF7C814F9CDA83AC8373B3F28DCFE61CCB09D4B468FCA0429955FC9"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CinLocalUpdate.cpp",
+      "Bytes": 5454,
+      "SHA256": "943DBF23E5793EB29367FC38A9CBD15BE402F3826C1B5CE48CF1084C895FB52A"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CinLocalUpdate.h",
+      "Bytes": 566,
+      "SHA256": "A894F19CD37538E8638F50A47C9BFFA049796559A85BDAF36A91DD48AEDD13D3"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CinLocalUpdateTest.cpp",
+      "Bytes": 25759,
+      "SHA256": "CECA4F7290B2E889278131590897491FBE3FC82F77867149AFA45D8F89041CC7"
+    },
+    {
+      "Path": "Source/Utilities/Cininput/Windows/CinLocalUpdateTests.vcxproj",
+      "Bytes": 3167,
+      "SHA256": "1571C775D43E774CAEE0CDF1BB080797BA0685DA834FCDAD66D101E4CA578D5F"
+    }
+  ]
+}

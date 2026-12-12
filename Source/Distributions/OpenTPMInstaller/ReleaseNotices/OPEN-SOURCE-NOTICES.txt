@@ -1,0 +1,54 @@
+OpenTPM 開放原始碼與第三方聲明
+
+本文件說明程式碼、詞庫與第三方素材的授權來源，各元件以其隨附的
+完整授權條文為準。
+OpenTPM 安裝程式包含主程式、詞庫與相關授權文件，並依使用者選擇
+的輸入方式完成安裝與啟用。隨附的程式碼、詞庫及其他資料素材，
+分別依各自的原作者聲明與適用授權條款處理。
+
+若發布包包含源自 Yahoo! KeyKey 的程式碼，該部分適用下列 BSD-3-Clause
+條文。原始聲明及完整授權文件位於安裝目錄的下列位置：
+
+  licenses\YahooKeyKey_license_TC&Eng.txt
+  licenses\YahooKeyKey-COPYING.txt
+
+未經特定書面許可，不得使用 Yahoo! Inc. 或其貢獻者名稱為 OpenTPM 或
+衍生產品背書或宣傳；
+Yahoo／KeyKey 名稱、商標與圖示不因本條文而取得使用權。
+
+其他元件（包括 OpenVanilla、各輸入法表格與資料資產）仍依其個別檔頭、
+NOTICE 或授權文件處理。未確認書面授權的詞庫不應納入公開發布包。
+
+--------------------------------------------------------------------------
+
+Copyright (c) 2012, Yahoo! Inc.  All rights reserved.
+
+Redistribution and use of this software in source and binary forms,
+with or without modification, are permitted provided that the following
+conditions are met:
+
+* Redistributions of source code must retain the above
+  copyright notice, this list of conditions and the
+  following disclaimer.
+
+* Redistributions in binary form must reproduce the above
+  copyright notice, this list of conditions and the
+  following disclaimer in the documentation and/or other
+  materials provided with the distribution.
+
+* Neither the name of Yahoo! Inc. nor the names of its
+  contributors may be used to endorse or promote products
+  derived from this software without specific prior
+  written permission of Yahoo! Inc.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

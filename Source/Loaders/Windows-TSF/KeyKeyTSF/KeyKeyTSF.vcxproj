@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{BC11A7E8-43C1-470A-8B1A-9F9C033833CB}</ProjectGuid>
+    <!-- Keep tracking identity stable when MSBuild receives an 8.3 project path. -->
+    <ProjectName>KeyKeyTSF</ProjectName>
+    <CleanFile>KeyKeyTSF.vcxproj.FileListAbsolute.txt</CleanFile>
+    <RootNamespace>KeyKeyTSF</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration"><ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration"><ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration"><ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><WholeProgramOptimization>true</WholeProgramOptimization></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration"><ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><WholeProgramOptimization>true</WholeProgramOptimization></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"><OutDir>$(SolutionDir)$(Configuration)\</OutDir><IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir><TargetName>KeyKeyTSF</TargetName></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"><OutDir>$(SolutionDir)$(Configuration)\</OutDir><IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir><TargetName>KeyKeyTSF</TargetName></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"><OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir><IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir><TargetName>KeyKeyTSF</TargetName></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'"><OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir><IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir><TargetName>KeyKeyTSF</TargetName></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release' and '$(OpenTPMReleaseOutputRoot)'!=''">
+    <OutDir>$(OpenTPMReleaseOutputRoot)\$(Platform)\</OutDir>
+    <IntDir>$(OpenTPMReleaseOutputRoot)\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level4</WarningLevel>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\Frameworks\OpenVanilla\Headers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;shell32.lib;advapi32.lib;bcrypt.lib;crypt32.lib;uuid.lib;psapi.lib;winmm.lib;mfuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <ModuleDefinitionFile>KeyKeyTSF.def</ModuleDefinitionFile>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(OpenTPMReproducibleBuild)'=='true'">
+    <ClCompile><AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <Link><AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions></Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(OpenTPMStandardInstall)'=='true'">
+    <ClCompile><PreprocessorDefinitions>OPENTPM_STANDARD_INSTALL;%(PreprocessorDefinitions)</PreprocessorDefinitions><RuntimeLibrary>MultiThreaded</RuntimeLibrary></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(KeyKeyShiftDiagnostics)'=='true'">
+    <ClCompile>
+      <PreprocessorDefinitions>KEYKEY_TSF_SHIFT_DIAGNOSTICS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(KeyKeyScopeDiagnostics)'=='true'">
+    <ClCompile>
+      <PreprocessorDefinitions>KEYKEY_TSF_SCOPE_DIAGNOSTICS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="CandidateWindow.h" />
+    <ClInclude Include="CandidateListUIElement.h" />
+    <ClInclude Include="CinTableEngine.h" />
+    <ClInclude Include="CinInputMethod.h" />
+    <ClInclude Include="CinTableValidation.h" />
+    <ClInclude Include="CinTableCrypto.h" />
+    <ClInclude Include="CinTableStorage.h" />
+    <ClInclude Include="CompositionHintWindow.h" />
+    <ClInclude Include="TsfErrorSound.h" />
+    <ClInclude Include="TsfHanConvert.h" />
+    <ClInclude Include="TsfInputScopePolicy.h" />
+    <ClInclude Include="TsfInputScopeResolver.h" />
+    <ClInclude Include="TsfLangBar.h" />
+    <ClInclude Include="TsfFunctionMenu.h" />
+    <ClInclude Include="TsfMenuStyle.h" />
+    <ClInclude Include="KeyKeyTSFResources.h" />
+    <ClInclude Include="TsfTextService.h" />
+    <ClInclude Include="TsfPopupAnchor.h" />
+    <ClInclude Include="PopupPlacement.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CandidateWindow.cpp" />
+    <ClCompile Include="CandidateListUIElement.cpp" />
+    <ClCompile Include="CinTableEngine.cpp" />
+    <ClCompile Include="CinTableCrypto.cpp" />
+    <ClCompile Include="CinTableStorage.cpp" />
+    <ClCompile Include="ClassFactory.cpp" />
+    <ClCompile Include="CompositionHintWindow.cpp" />
+    <ClCompile Include="TsfErrorSound.cpp" />
+    <ClCompile Include="DllMain.cpp" />
+    <ClCompile Include="TsfHanConvert.cpp" />
+    <ClCompile Include="TsfInputScopeResolver.cpp" />
+    <ClCompile Include="TsfLangBar.cpp" />
+    <ClCompile Include="TsfFunctionMenu.cpp" />
+    <ClCompile Include="TsfMenuStyle.cpp" />
+    <ClCompile Include="TsfEngineSelector.cpp" />
+    <ClCompile Include="TsfTextService.cpp" />
+    <ClCompile Include="TsfPopupAnchor.cpp" />
+    <ClCompile Include="..\..\..\ModulePackages\OVOFHanConvert\VXHCTC2SCTable.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="KeyKeyTSF.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\About\coyanouce_ch.txt" />
+    <None Include="Assets\About\copyanouce_eng.txt" />
+    <None Include="Assets\CnsCangjie\CangjieProfile.ico" />
+    <None Include="..\..\..\InputMethods\CnsCangjie\table\cnscj.cin" />
+    <None Include="..\..\..\InputMethods\CnsCangjie\NOTICE.md" />
+    <None Include="KeyKeyTSF.def" />
+    <None Include="Install-DefaultErrorSound.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Frameworks\OpenVanilla\OpenVanilla.vcxproj"><Project>{9C4854A3-140F-4EA8-951A-8C3524F83F21}</Project><ReferenceOutputAssembly>false</ReferenceOutputAssembly></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TsfEngineState.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

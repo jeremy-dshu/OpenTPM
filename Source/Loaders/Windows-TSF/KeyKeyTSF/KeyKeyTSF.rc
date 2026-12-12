@@ -1,0 +1,106 @@
+#include "KeyKeyTSFResources.h"
+#include <winres.h>
+#pragma code_page(65001)
+
+IDI_EASY_INPUT_PROFILE ICON "Assets\\EasyInputProfile.ico"
+IDI_CNS_CANGJIE_PROFILE ICON "Assets\\CnsCangjie\\CangjieProfile.ico"
+IDI_GENERIC_INPUT_PROFILE ICON "..\\..\\..\\InputMethods\\Generic\\GeneralProfile.ico"
+IDI_EASY_INPUT_CAPS_LOCK ICON "Assets\\EasyInputCapsLock.ico"
+IDI_EASY_INPUT_TRADITIONAL_HALF_WIDTH ICON "Assets\\TraditionalHalfWidth.ico"
+IDI_EASY_INPUT_TRADITIONAL_FULL_WIDTH ICON "Assets\\TraditionalFullWidth.ico"
+IDI_EASY_INPUT_SIMPLIFIED_HALF_WIDTH ICON "Assets\\SimplifiedHalfWidth.ico"
+IDI_EASY_INPUT_SIMPLIFIED_FULL_WIDTH ICON "Assets\\SimplifiedFullWidth.ico"
+IDI_EASY_INPUT_ENGLISH_HALF_WIDTH ICON "Assets\\EnglishHalfWidth.ico"
+IDI_EASY_INPUT_ENGLISH_FULL_WIDTH ICON "Assets\\EnglishFullWidth.ico"
+IDI_EASY_INPUT_TRADITIONAL_HALF_WIDTH_CAPS_LOCK ICON "Assets\\TraditionalHalfWidthCapsLock.ico"
+IDI_EASY_INPUT_TRADITIONAL_FULL_WIDTH_CAPS_LOCK ICON "Assets\\TraditionalFullWidthCapsLock.ico"
+IDI_EASY_INPUT_SIMPLIFIED_HALF_WIDTH_CAPS_LOCK ICON "Assets\\SimplifiedHalfWidthCapsLock.ico"
+IDI_EASY_INPUT_SIMPLIFIED_FULL_WIDTH_CAPS_LOCK ICON "Assets\\SimplifiedFullWidthCapsLock.ico"
+IDI_EASY_INPUT_ENGLISH_HALF_WIDTH_CAPS_LOCK ICON "Assets\\EnglishHalfWidthCapsLock.ico"
+IDI_EASY_INPUT_ENGLISH_FULL_WIDTH_CAPS_LOCK ICON "Assets\\EnglishFullWidthCapsLock.ico"
+
+// Keep both native and TSF menus sourced from the same embedded templates.
+IDR_FUNCTION_MENU_CH MENUEX
+BEGIN
+    POPUP "OpenTPM", 0
+    BEGIN
+        MENUITEM "關於", IDM_ABOUT
+        MENUITEM "中/English顯示", IDM_MENU_LANGUAGE
+        MENUITEM "", 0, MFT_SEPARATOR
+        MENUITEM "简体输出", IDM_SIMPLIFIED_OUTPUT
+        MENUITEM "繁體輸出", IDM_TRADITIONAL_OUTPUT
+        MENUITEM "", 0, MFT_SEPARATOR
+        POPUP "設定", IDM_SETTINGS
+        BEGIN
+            POPUP "錯誤提示音", IDM_ERROR_SOUND
+            BEGIN
+                MENUITEM "啟用", IDM_ERROR_SOUND_ENABLE
+                MENUITEM "使用預設", IDM_DEFAULT_SOUND
+                POPUP "自訂音效", IDM_CUSTOM_SOUND
+                BEGIN
+                    MENUITEM "新增音效檔", IDM_ADD_SOUND
+                    MENUITEM "選擇音效檔", IDM_SELECT_SOUND
+                END
+            END
+            POPUP "錯誤組字", IDM_WRONG_RADICALS
+            BEGIN
+                MENUITEM "維持原樣", IDM_LEAVE_RADICALS
+                MENUITEM "刪除無效字根", IDM_DELETE_INVALID_RADICALS
+                MENUITEM "刪除全部字根", IDM_CLEAR_RADICALS
+            END
+        END
+        MENUITEM "錯誤回報", IDM_ERROR_REPORT
+    END
+END
+
+IDR_FUNCTION_MENU_EN MENUEX
+BEGIN
+    POPUP "OpenTPM", 0
+    BEGIN
+        MENUITEM "About", IDM_ABOUT
+        MENUITEM "中/English Menu", IDM_MENU_LANGUAGE
+        MENUITEM "", 0, MFT_SEPARATOR
+        MENUITEM "Simplified Chinese Output", IDM_SIMPLIFIED_OUTPUT
+        MENUITEM "Traditional Chinese Output", IDM_TRADITIONAL_OUTPUT
+        MENUITEM "", 0, MFT_SEPARATOR
+        POPUP "Set Up", IDM_SETTINGS
+        BEGIN
+            POPUP "Error Beep", IDM_ERROR_SOUND
+            BEGIN
+                MENUITEM "enable", IDM_ERROR_SOUND_ENABLE
+                MENUITEM "Use default", IDM_DEFAULT_SOUND
+                POPUP "Custom sound", IDM_CUSTOM_SOUND
+                BEGIN
+                    MENUITEM "Add Sound File", IDM_ADD_SOUND
+                    MENUITEM "Select Sound File", IDM_SELECT_SOUND
+                END
+            END
+            POPUP "Wrong radicals", IDM_WRONG_RADICALS
+            BEGIN
+                MENUITEM "Leave it", IDM_LEAVE_RADICALS
+                MENUITEM "Delete invalid radicals", IDM_DELETE_INVALID_RADICALS
+                MENUITEM "Clear all", IDM_CLEAR_RADICALS
+            END
+        END
+        MENUITEM "Report a Bug", IDM_ERROR_REPORT
+    END
+END
+
+IDR_ABOUT_CH RCDATA "Assets\\About\\coyanouce_ch.txt"
+IDR_ABOUT_EN RCDATA "Assets\\About\\copyanouce_eng.txt"
+
+IDD_ABOUT DIALOGEX 0, 0, 440, 255
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "OpenTPM - About"
+FONT 9, "Segoe UI"
+BEGIN
+    EDITTEXT IDC_ABOUT_TEXT, 8, 8, 424, 215, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "Close", IDOK, 372, 232, 60, 15
+END
+
+#define OPENTPM_RESOURCE_FILETYPE VFT_DLL
+#define OPENTPM_RESOURCE_DESCRIPTION "OpenTPM Text Service"
+#define OPENTPM_RESOURCE_INTERNALNAME "KeyKeyTSF"
+#define OPENTPM_RESOURCE_FILENAME "KeyKeyTSF.dll"
+#include "OpenTPMVersionResource.rc2"

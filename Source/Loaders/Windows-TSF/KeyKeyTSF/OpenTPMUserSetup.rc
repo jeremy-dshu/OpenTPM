@@ -1,0 +1,7 @@
+101 RCDATA "OpenTPMPersonalCleanup.ps1"
+
+#define OPENTPM_RESOURCE_FILETYPE VFT_APP
+#define OPENTPM_RESOURCE_DESCRIPTION "OpenTPM User Setup"
+#define OPENTPM_RESOURCE_INTERNALNAME "OpenTPMUserSetup"
+#define OPENTPM_RESOURCE_FILENAME "OpenTPMUserSetup.exe"
+#include "OpenTPMVersionResource.rc2"

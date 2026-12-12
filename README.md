@@ -25,3 +25,9 @@ OpenTPM 自研且有權自行授權的原創程式碼採 BSD-3-Clause 授權，�
 
 這個平台的下一個目標是完成簡體的輕鬆輸入字碼表，次目標是優化輕鬆和倉頡輸入法，小目標是持續更新OpenTPM原始碼，達成全自主開發的里程碑。
 2026.10.27 Jeremy Dshu
+
+## OpenTPM 1.4.26.1 原始碼
+
+本版原始碼位於 [Source](Source/)，包含 TSF 主程式、設定工具、安裝器、測試與必要資源。建置環境及打包指令請見 [BUILDING.md](BUILDING.md)，版本變更與驗證範圍請見 [RELEASE-NOTES.md](RELEASE-NOTES.md)。
+
+[Inputs](Inputs/) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。

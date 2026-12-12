@@ -1,0 +1,36 @@
+# Generated build products and local Visual Studio state
+**/artifacts/
+**/.vs/
+**/.opentpm-release-temp/
+**/Debug/
+**/Release/
+**/obj/
+**/bin/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.obj
+*.pdb
+*.ilk
+*.tlog
+*.log
+*.exe
+*.dll
+*.lib
+*.exp
+
+# Local signing material and private configuration
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*
+
+# Local input data and crash dumps
+*.db
+*.sqlite
+*.sqlite3
+*.cin.enc
+*.dmp

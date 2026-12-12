@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations"><ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration></ItemGroup>
+  <PropertyGroup Label="Globals"><VCProjectVersion>18.0</VCProjectVersion><ProjectGuid>{710551D4-5087-4B39-AF9A-78FDBD0CD7D4}</ProjectGuid><RootNamespace>OpenTPMUserSetup</RootNamespace></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><LinkIncremental>false</LinkIncremental></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ItemDefinitionGroup>
+    <ClCompile><LanguageStandard>stdcpp17</LanguageStandard><WarningLevel>Level4</WarningLevel><DebugInformationFormat>OldStyle</DebugInformationFormat><ConformanceMode>true</ConformanceMode><PrecompiledHeader>NotUsing</PrecompiledHeader><RuntimeLibrary>MultiThreaded</RuntimeLibrary><PreprocessorDefinitions>OPENTPM_STANDARD_INSTALL;UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalOptions>/utf-8 /Brepro %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <Link><AdditionalDependencies>taskschd.lib;bcrypt.lib;crypt32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies><SubSystem>Console</SubSystem><GenerateDebugInformation>false</GenerateDebugInformation><AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions><UACExecutionLevel>AsInvoker</UACExecutionLevel></Link>
+  </ItemDefinitionGroup>
+  <PropertyGroup Condition="'$(OpenTPMUserSetupTest)'=='true'"><TargetName>OpenTPMUserSetupTest</TargetName></PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(OpenTPMUserSetupTest)'=='true'"><ClCompile><PreprocessorDefinitions>OPENTPM_USER_SETUP_TEST;KEYKEY_TSF_STORAGE_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile></ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="OpenTPMUserSetup.cpp" Condition="'$(OpenTPMUserSetupTest)'!='true'" /><ClCompile Include="OpenTPMUserSetupTest.cpp" Condition="'$(OpenTPMUserSetupTest)'=='true'" /><ClCompile Include="CinTableStorage.cpp" /><ClCompile Include="CinTableCrypto.cpp" /></ItemGroup>
+  <ItemGroup><ResourceCompile Include="OpenTPMUserSetup.rc" /></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

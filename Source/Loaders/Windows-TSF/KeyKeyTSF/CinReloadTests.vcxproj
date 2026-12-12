@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{631B457C-9526-430E-A448-099457D347C6}</ProjectGuid>
+    <TestName Condition="'$(TestName)'==''">CinTableReloadTest</TestName>
+    <RootNamespace>$(TestName)</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>$(TestName)</TargetName>
+    <FullServiceTest Condition="'$(TestName)'=='TsfTableReloadTest' or '$(TestName)'=='TsfFocusCancellationRegressionTest' or '$(TestName)'=='TsfInputScopeCompatibilityTest' or '$(TestName)'=='TsfFunctionMenuTest' or '$(TestName)'=='TsfCompositionRecoveryTest' or '$(TestName)'=='TsfInputMethodSwitchTest' or '$(TestName)'=='TsfCommitCompositionTest'">true</FullServiceTest>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\..\artifacts\OpenTPM\Release\Tests\$(Platform)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\..\artifacts\OpenTPM\Release\obj\$(Platform)\$(TestName)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard><WarningLevel>Level4</WarningLevel><ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <AdditionalIncludeDirectories>..\..\..\Frameworks\OpenVanilla\Headers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;KEYKEY_TSF_ERROR_SOUND_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 /Brepro %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;shell32.lib;advapi32.lib;bcrypt.lib;crypt32.lib;uuid.lib;psapi.lib;winmm.lib;mfuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(OpenTPMStandardInstall)'=='true'">
+    <ClCompile><PreprocessorDefinitions>OPENTPM_STANDARD_INSTALL;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(TestName)'=='CinTableStorageTest' or '$(TestName)'=='TsfSoundPathTest' or '$(TestName)'=='TsfMenuStyleTest' or '$(FullServiceTest)'=='true'">
+    <ClCompile><PreprocessorDefinitions>KEYKEY_TSF_STORAGE_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(FullServiceTest)'=='true'">
+    <ClCompile><PreprocessorDefinitions>KEYKEY_TSF_RELOAD_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(TestName)'=='CompositionHintErrorTest' or '$(TestName)'=='TsfErrorSoundTest' or '$(TestName)'=='TsfCompositionRecoveryTest'">
+    <ClCompile><PreprocessorDefinitions>KEYKEY_TSF_HINT_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(TestName)'=='TsfFunctionMenuTest' or '$(TestName)'=='TsfCompositionRecoveryTest' or '$(TestName)'=='TsfInputMethodSwitchTest' or '$(TestName)'=='TsfMenuStyleTest' or '$(TestName)'=='TsfCommitCompositionTest'">
+    <ClCompile><PreprocessorDefinitions>KEYKEY_TSF_FUNCTION_MENU_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(TestName).cpp" />
+    <ClCompile Include="CompositionHintWindow.cpp" Condition="'$(TestName)'=='CompositionHintErrorTest' or '$(TestName)'=='TsfErrorSoundTest'" />
+    <ClCompile Include="TsfErrorSound.cpp" Condition="'$(TestName)'=='CompositionHintErrorTest' or '$(TestName)'=='TsfErrorSoundTest' or '$(TestName)'=='TsfSoundImportTest' or '$(TestName)'=='TsfMenuStyleTest' or '$(FullServiceTest)'=='true'" />
+    <ClCompile Include="TsfInputScopeResolver.cpp" Condition="'$(TestName)'=='TsfInputScopeResolverTest' or '$(FullServiceTest)'=='true'" />
+    <ClCompile Include="CinTableEngine.cpp" Condition="'$(TestName)'=='CinTableReloadTest' or '$(TestName)'=='CinDualSelectionKeyTest' or '$(TestName)'=='CinCompositionErrorTest' or '$(TestName)'=='CinCompositionRecoveryTest' or '$(TestName)'=='TsfErrorSoundTest' or '$(FullServiceTest)'=='true'" />
+    <ClCompile Include="CinTableStorage.cpp" Condition="'$(TestName)'=='CinTableStorageTest' or '$(TestName)'=='TsfSoundPathTest' or '$(TestName)'=='TsfMenuStyleTest' or '$(FullServiceTest)'=='true'" />
+    <ClCompile Include="CinTableCrypto.cpp" Condition="'$(TestName)'=='CinTableStorageTest' or '$(TestName)'=='TsfSoundPathTest' or '$(TestName)'=='TsfMenuStyleTest' or '$(FullServiceTest)'=='true'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestName)'=='TsfMenuStyleTest'">
+    <ClCompile Include="TsfFunctionMenu.cpp" /><ClCompile Include="TsfMenuStyle.cpp" />
+    <ResourceCompile Include="KeyKeyTSF.rc" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(FullServiceTest)'=='true'">
+    <ClCompile Include="CandidateWindow.cpp" /><ClCompile Include="CandidateListUIElement.cpp" /><ClCompile Include="CompositionHintWindow.cpp" />
+    <ClCompile Include="TsfHanConvert.cpp" /><ClCompile Include="TsfLangBar.cpp" />
+    <ClCompile Include="TsfFunctionMenu.cpp" />
+    <ClCompile Include="TsfMenuStyle.cpp" />
+    <ClCompile Include="TsfEngineSelector.cpp" /><ClCompile Include="TsfTextService.cpp" />
+    <ClCompile Include="TsfPopupAnchor.cpp" />
+    <ClCompile Include="..\..\..\ModulePackages\OVOFHanConvert\VXHCTC2SCTable.c" />
+    <ResourceCompile Include="KeyKeyTSF.rc" />
+    <ProjectReference Include="..\..\..\Frameworks\OpenVanilla\OpenVanilla.vcxproj"><Project>{9C4854A3-140F-4EA8-951A-8C3524F83F21}</Project><ReferenceOutputAssembly>false</ReferenceOutputAssembly></ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

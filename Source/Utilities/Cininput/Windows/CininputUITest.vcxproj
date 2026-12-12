@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="Cininput.vcxproj" />
+  <PropertyGroup>
+    <TargetName>Cininput-UI-Test</TargetName>
+    <TargetFileName>$(TargetName).exe</TargetFileName>
+    <TargetPath>$(OutDir)$(TargetFileName)</TargetPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Remove="Cininput.cpp" />
+    <ClCompile Include="CininputUITest.cpp" />
+  </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><PreprocessorDefinitions>KEYKEY_CININPUT_UI_TEST;KEYKEY_TSF_STORAGE_TEST;KEYKEY_CIN_LOCAL_UPDATE_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+    <Link><UACExecutionLevel>AsInvoker</UACExecutionLevel><EntryPointSymbol>mainCRTStartup</EntryPointSymbol></Link>
+  </ItemDefinitionGroup>
+</Project>

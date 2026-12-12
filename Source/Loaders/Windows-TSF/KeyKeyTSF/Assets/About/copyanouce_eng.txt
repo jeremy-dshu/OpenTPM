@@ -1,0 +1,32 @@
+OpenTPM Open Source and Third-Party Notices (Summary)
+
+Code licensing:
+OpenTPM uses portions of Yahoo! KeyKey code provided under BSD-3-Clause.
+OpenVanilla and other third-party components remain subject to their respective original copyright notices and license documents.
+Original OpenTPM code that its developers are entitled to license independently is provided under BSD-3-Clause. This license does not replace the original licenses of third-party components or dictionaries.
+
+Dictionary licensing:
+1. Easyphrase dictionary
+Provided under the Public License for the Easy Information "Easy Input Method Large Dictionary" and the GNU GPL terms it specifies.
+Modifications made to the dictionary by this platform remain subject to its original license. See the accompanying documents for the full license, modification records, and how to obtain the corresponding editable dictionary source.
+
+2. CNS11643 Cangjie
+The encoding data is sourced from the Ministry of Digital Affairs' CNS11643 Chinese Standard Interchange Code Full Character Repertoire website and is used under the Open Government Data License, version 1.0.
+Modifications made to the dictionary by this platform remain subject to its original license. See the accompanying documents for the table's source, version, and complete attribution statement.
+
+Names and marks:
+Rights in third-party names, trademarks, and marks belong to their respective rights holders.
+This notice grants no trademark rights and does not imply that the original authors, data providers, or other rights holders endorse or warrant OpenTPM.
+
+Disclaimer:
+To the extent permitted by applicable law, unless otherwise agreed in writing, this software is provided "AS IS", without express or implied warranties.
+Each component's limitations of liability are governed by its full license terms and applicable law.
+
+Complete documents:
+This page is a summary and does not replace the full license terms.
+Complete license documents and original copyright notices accompany the installer and are also available offline in the installation directory after installation.
+
+Complete documents and source code on GitHub:
+https://github.com/jeremy-dshu/OpenTPM
+https://github.com/jeremy-dshu/OpenTPM_Easyphrase
+https://github.com/jeremy-dshu/OpenTPM_CNSCJ

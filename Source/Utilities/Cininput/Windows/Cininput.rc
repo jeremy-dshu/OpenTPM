@@ -1,0 +1,8 @@
+// The first icon group is the executable icon used by the Windows shell.
+101 ICON "Assets\\chang_cin.ico"
+
+#define OPENTPM_RESOURCE_FILETYPE VFT_APP
+#define OPENTPM_RESOURCE_DESCRIPTION "OpenTPM CIN Table Manager"
+#define OPENTPM_RESOURCE_INTERNALNAME "Cininput"
+#define OPENTPM_RESOURCE_FILENAME "Cininput.exe"
+#include "..\\..\\..\\Loaders\\Windows-TSF\\KeyKeyTSF\\OpenTPMVersionResource.rc2"

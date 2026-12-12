@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{62D058A2-FB3C-4806-9A7C-24D9C3869720}</ProjectGuid>
+    <RootNamespace>CinLocalUpdateTests</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>CinLocalUpdateTest</TargetName>
+    <OutDir Condition="'$(OutDir)'==''">$(MSBuildThisFileDirectory)artifacts\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(IntDir)'==''">$(MSBuildThisFileDirectory)artifacts\obj\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard><WarningLevel>Level4</WarningLevel><ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <AdditionalIncludeDirectories>..\..\..\Loaders\Windows-TSF\KeyKeyTSF;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>UNICODE;_UNICODE;WIN32_LEAN_AND_MEAN;KEYKEY_CIN_LOCAL_UPDATE_TEST;KEYKEY_TSF_STORAGE_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 /Brepro %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>advapi32.lib;bcrypt.lib;crypt32.lib;ole32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalOptions>/Brepro %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="CinLocalUpdate.h" />
+    <ClInclude Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinInputConfiguration.h" />
+    <ClInclude Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinInputMethod.h" />
+    <ClInclude Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinTableStorage.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CinLocalUpdateTest.cpp" />
+    <ClCompile Include="CinLocalUpdate.cpp" />
+    <ClCompile Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinTableCrypto.cpp" />
+    <ClCompile Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinTableStorage.cpp" />
+    <ClCompile Include="..\..\..\Loaders\Windows-TSF\KeyKeyTSF\CinTableEngine.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

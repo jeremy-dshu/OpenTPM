@@ -1,6 +1,6 @@
 # OpenTPM 第三方元件與授權聲明
 
-文件整理日期：2026-10-27。
+文件整理日期：2026-12-13。
 
 本文件彙整 OpenTPM 專案及相關詞庫目前已核對的來源、著作權與授權資訊。各元件維持其原有著作權及授權條件；本文件提供文件索引，並在附錄保留部分原始聲明。
 
@@ -26,11 +26,11 @@ OpenTPM 自行開發且有權以 BSD-3-Clause 提供的程式碼，依下列文�
 
 以上檔案在原始來源中的位置包括：
 
-- `Frameworks/OpenVanilla/Headers/OVUTF8Helper.h`
-- `Frameworks/OpenVanilla/Headers/OpenVanilla.h`
-- `Frameworks/OpenVanilla/Headers/OVKey.h`
-- `Frameworks/OpenVanilla/Source/OVFrameworkInfo.cpp`
-- `ModulePackages/OVOFHanConvert/VXHCTC2SCTable.c`
+- `Source/Frameworks/OpenVanilla/Headers/OVUTF8Helper.h`
+- `Source/Frameworks/OpenVanilla/Headers/OpenVanilla.h`
+- `Source/Frameworks/OpenVanilla/Headers/OVKey.h`
+- `Source/Frameworks/OpenVanilla/Source/OVFrameworkInfo.cpp`
+- `Source/ModulePackages/OVOFHanConvert/VXHCTC2SCTable.c`
 
 不同檔案的原作者及著作權聲明應分別保留。OpenVanilla 的 MIT 聲明與繁簡轉換資料表的 BSD 聲明，適用於各自對應的檔案。
 
@@ -40,6 +40,8 @@ YahooKeyKey 中的對應部分。
 ## 三、詞庫與輸入法表格
 
 本節於對應詞庫或表格實際隨版本提供時適用。
+
+1.4.26.1 的離線建置輸入與完整授權同時保存在本專案的 `Inputs/`：輕鬆詞庫的聲明見 [Inputs/easy/NOTICE.md](Inputs/easy/NOTICE.md)，完整原授權見 [ezphrase.txt](Inputs/easy/LICENSES/ezphrase.txt) 與 [GPL-2.0.txt](Inputs/easy/LICENSES/GPL-2.0.txt)；全字庫倉頡的完整授權見 [OGDL-Taiwan-1.0.txt](Inputs/cnscj/LICENSES/OGDL-Taiwan-1.0.txt)。
 
 ### 1. 輕鬆輸入法大詞庫
 
