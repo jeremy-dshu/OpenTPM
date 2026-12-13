@@ -1,4 +1,7 @@
 # Open TPM
+
+**[下載 OpenTPM 安裝檔（Windows，v1.4.26.1）](https://github.com/jeremy-dshu/OpenTPM/releases/download/v1.4.26.1/OpenTPM-Setup-1.4.26.1.exe)**
+
 Open Typing Machine (OpenTPM)依照字面意義，這就是一個開放的輸入法平台，由 OpenTPM 官方免費提供使用。
 首先要感謝OpenAI公司及輕鬆資訊企業社，如果沒有他們的協助，就不會有今天的OpenTPM平台。
 因為高衡緒及蕭易玄先生公開了輕鬆輸入法的.cin檔案，才有後來網路上許多先進持續為輕鬆輸入法延續生命，並且不斷地調整詞庫內容。
