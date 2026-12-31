@@ -1,6 +1,6 @@
 # Open TPM
 
-**[下載 OpenTPM 安裝檔（Windows，v1.5.29.2 試用版）](https://github.com/jeremy-dshu/OpenTPM/releases/download/v1.5.29.2/OpenTPM-Setup-1.5.29.2.exe)**
+**[下載 OpenTPM 安裝檔（Windows，v1.5.29.2）](https://github.com/jeremy-dshu/OpenTPM/releases/download/v1.5.29.2/OpenTPM-Setup-1.5.29.2.exe)**
 
 Open Typing Machine (OpenTPM)依照字面意義，這就是一個開放的輸入法平台，由 OpenTPM 官方免費提供使用。
 首先要感謝OpenAI公司及輕鬆資訊企業社，如果沒有他們的協助，就不會有今天的OpenTPM平台。
@@ -29,8 +29,14 @@ OpenTPM 自研且有權自行授權的原創程式碼採 BSD-3-Clause 授權，�
 這個平台的下一個目標是完成簡體的輕鬆輸入字碼表，次目標是優化輕鬆和倉頡輸入法，小目標是持續更新OpenTPM原始碼，達成全自主開發的里程碑。
 2026.10.27 Jeremy Dshu
 
+## OpenTPM 1.5.29.2 原始碼
+
+本版原始碼位於 [Source](https://github.com/jeremy-dshu/OpenTPM/tree/v1.5.29.2/Source)，包含 TSF 主程式、設定工具、安裝器、測試與必要資源。建置環境及打包指令請見 [BUILDING.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/BUILDING.md)，版本變更與驗證範圍請見 [RELEASE-NOTES.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/RELEASE-NOTES.md)。
+
+[Inputs](https://github.com/jeremy-dshu/OpenTPM/tree/v1.5.29.2/Inputs) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。
+
 ## OpenTPM 1.4.26.1 原始碼
 
-本版原始碼位於 [Source](Source/)，包含 TSF 主程式、設定工具、安裝器、測試與必要資源。建置環境及打包指令請見 [BUILDING.md](BUILDING.md)，版本變更與驗證範圍請見 [RELEASE-NOTES.md](RELEASE-NOTES.md)。
+本版原始碼位於 [Source](https://github.com/jeremy-dshu/OpenTPM/tree/v1.4.26.1/Source)，包含 TSF 主程式、設定工具、安裝器、測試與必要資源。建置環境及打包指令請見 [BUILDING.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.4.26.1/BUILDING.md)，版本變更與驗證範圍請見 [RELEASE-NOTES.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.4.26.1/RELEASE-NOTES.md)。
 
-[Inputs](Inputs/) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。
+[Inputs](https://github.com/jeremy-dshu/OpenTPM/tree/v1.4.26.1/Inputs) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。
