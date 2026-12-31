@@ -40,3 +40,23 @@ OpenTPM 自研且有權自行授權的原創程式碼採 BSD-3-Clause 授權，�
 本版原始碼位於 [Source](https://github.com/jeremy-dshu/OpenTPM/tree/v1.4.26.1/Source)，包含 TSF 主程式、設定工具、安裝器、測試與必要資源。建置環境及打包指令請見 [BUILDING.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.4.26.1/BUILDING.md)，版本變更與驗證範圍請見 [RELEASE-NOTES.md](https://github.com/jeremy-dshu/OpenTPM/blob/v1.4.26.1/RELEASE-NOTES.md)。
 
 [Inputs](https://github.com/jeremy-dshu/OpenTPM/tree/v1.4.26.1/Inputs) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。
+
+## 版本變更紀錄範本
+
+撰寫更新紀錄時，可複製下方範本，將全形括號中的提示換成自己的文字。每個核心問題可各寫一組，方便日後按版本查閱。
+
+```markdown
+## v1.5.29.2
+
+### 核心問題
+
+（原先在什麼情況下會發生問題？使用者會遇到什麼影響？）
+
+### 解決方式
+
+（這一版改了什麼？修正後，遇到同樣情況時程式會怎麼處理？）
+
+### 驗證範圍與已知限制
+
+（已驗證哪些情況？還有哪些情況尚未驗證，或仍有限制？）
+```
