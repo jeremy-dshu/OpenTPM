@@ -6,9 +6,60 @@
 
 ### 改善候選窗跳動
 
-**觀察到的問題**：開啟 OneDrive 後，部分情境下無法穩定取得文字插入點的位置，候選窗因此持續跳動。先前針對這類情境調整定位時，未開啟 OneDrive 的使用情境也受到影響。
+#### 發生狀況與重現方式
 
-**解決方式**：優先使用可靠的插入點座標。座標暫時不可用時，只有在焦點、文件檢視等條件仍相符時才暫用先前的位置，並在短時間內有限次重查。沒有可用座標時，優先將候選窗放在文件可視區域左下方。切換焦點、移動插入點或捲動後，先前的暫用位置會失效。詳見 [候選窗定位說明](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/README.md#組字框與候選窗定位)。
+在雙螢幕 Windows 上，把 Word 放在副螢幕，使用 OpenTPM「繁」模式組字、按 Space 開啟候選窗、選字送出，再開始下一字。測試時分別比較全新的 Word 文件與曾由 WPS 編輯的 `.docx`，以及快速連打、送字後停兩秒、字根已出現後完全不按鍵等情境。重現時應實際送出中文，因為送字前後的文字插入點可能不同。也要比較 OneDrive 正常同步與暫停同步的情況，並記下 Word 當時顯示的是「正在儲存」還是「已儲存」。
+
+- **1.4.26.1 的症狀**：游標查詢失效時，組字提示框或候選窗先出現在文件左下角。後續輸入或重查取得可用游標後，視窗再移回游標旁。快打、慢打都曾出現，快打也有完全正常的對照組。文字仍可正常輸入。
+- **1.4.27.1 的症狀**：加入暫用位置後，組字提示框可能先正確停在游標旁，手停下來後反而跳到左下角。在查詢仍失敗的情況下，第二次重查結束後按 Space 切換為候選窗，也可能無法維持原位。這和 1.4.26.1 的跳動方向不同，需各自驗證。
+
+#### 原因分析與證據
+
+用同一份 1.4.26.1 診斷引擎比對兩類文件，得到以下定位結果。次數是**座標查詢的次數**，同一輪組字可包含多次查詢。
+
+| Word 文件 | 查詢次數 | TSF 文字游標 | Windows 系統文字游標 | 同一插入點快取 | 左下角後備定位 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 全新空白文件 | 124 | 124 | 0 | 0 | 0 |
+| 容易重現的 WPS 編輯過文件 | 192 | 1 | 84 | 0 | 107 |
+
+- 問題文件有 191 次 `GetTextExt()` 回傳 `S_OK`，但座標全為零。同一批異常查詢中，`GetWnd()` 成功卻回傳空的視窗控制代碼，`GetScreenExt()` 成功卻回傳無效邊界。107 次落入後備定位時，Windows 仍有焦點視窗，但 `GetGUIThreadInfo()` 沒有提供可用的文字游標。API 回傳成功後仍須檢查資料是否可用。有效的插入點矩形可以是零寬度，只要有正高度並符合可視範圍等條件。[Microsoft 的 GetTextExt 說明](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextview-gettextext)
+- 這輪記到 9 次由第四順位回到第二順位，5 次由後續輸入觸發，4 次由安排的重新查詢觸發。實際浮窗位置與當次計算目標一致。診斷中沒有看到浮窗顯示期間因排版通知清除快取，或因多螢幕換算錯誤導致這批跳動。直接原因是當下沒有可用的游標位置可供前三順位採用。
+- 暫停 OneDrive 同步後，使用者觀察到輸入恢復正常。一張截圖也顯示跳動當下 Word 正在儲存，另一張則顯示已儲存時浮窗在游標旁。不過，在暫停同步**之前**就有 8 次快打接續輸入全部正常。Word 自動儲存、同步、網路速度和 WPS 編輯歷史是值得比對的線索。當時沒有把某一次存檔或網路同步完成的時間與座標失效直接對上，因此無法確定宿主端的觸發原因。
+- 1.4.27.1 的另一個問題可直接由程式碼和隔離測試確認。第二次重查送出後會呼叫 `DockExpiredPopup()`。宿主可能尚未執行非同步查詢，也可能回傳無效座標。當時計時到期本身就足以將暫用位置移到左下角，連焦點、插入點與畫面環境均無可見變動的情況也會受到影響。
+
+#### 為什麼保留 80 ms 和 160 ms
+
+1. **數值來源。** 這兩個數值是 OpenTPM 1.8 開發多螢幕定位時加入的暫定複查間隔，1.7 尚未使用，1.4.26.1 沿用。當初先延後 80 ms，查不到再延後 160 ms，因此舊版從首次失敗算起的名義時間點約為 **80 ms、240 ms**。舊版從字根框切到候選窗時還可能清掉原計時，再從 80 ms 起算。這兩個數值沒有可追溯的機械硬碟或 OneDrive 同步效能基準。
+2. **實測顯示重查可以提早。** 三次外部觀測以浮窗落到左下角為起點，系統游標分別在 **115、169、201 ms** 恢復可讀，浮窗則在 **267、258、266 ms** 移回，分別晚 **152、89、65 ms**。游標恢復時間相差 86 ms，浮窗移動時間只相差 9 ms，和舊版固定計時重查的行為相符。取樣約每 20 ms 一次，這批數據無法將等待拆成精確的系統耗時。**152 ms 是座標已可讀到浮窗移回之間的觀測差值**。實際計時器仍會受宿主訊息佇列延遲。[Microsoft 的 WM_TIMER 說明](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-timer)
+3. **起點設在本輪第一次定位不可靠時。** 61 筆「上一字送出到下一字開始組字」的紀錄中，最短是 **184.58 ms**。如果從上一字送出就開始算，討論過的 115 ms 在這批紀錄中都會於下一字開始前用完，160 ms 也一樣。以首次定位失敗為起點，才會把查詢機會用在實際需要補償的這一輪。
+4. **80 ms 給一次早期複查，160 ms 給一次補查並結束自動查詢。** 保留原有兩次機會，改成相對於**同一起點**的絕對時間點。字根框切到候選窗或翻頁沿用同一個起點和次數上限。宿主延遲到兩個時間點都已過時，只送一筆新的查詢。**160 ms 限制的是主動重查，暫用座標的有效性由焦點與畫面條件決定。** 這組數字是當時的工程取捨，未測得通用的最佳門檻。
+
+#### 修正方式與維護條件
+
+| 定位順序 | 採用條件 |
+| --- | --- |
+| 第一順位 | 使用通過驗證的 TSF 插入點。檢查座標是否被裁切、是否符合文件可視範圍、螢幕及 DPI。 |
+| 第二順位 | 用 `GetGUIThreadInfo()` 取得 Windows 文字游標。驗證它屬於目前輸入的欄位，並將座標換算到正確的螢幕座標系。 |
+| 第三順位 | 以 `IsEqualStart()` 確認同一個插入點，並通過視窗、文件範圍、螢幕與 DPI 等檢查後，採用快取。以上三個結果都屬於 `Reliable`。 |
+| 第三與第四順位之間 | 暫時無法比對插入點，且文件檢視身分、編輯視窗、焦點、用戶端矩形、文件範圍、螢幕工作區和 DPI 均相符時，可用最後一次可靠座標顯示。本狀態是 `Compensating`。若已比對出插入點不同，或無法安裝目前 UI 執行緒的滑鼠監看，停用這條暫用路徑。 |
+| 第四順位 | 沒有安全可用的舊位置時採用 `Fallback`，保持組字或選字可見。優先選能完整容納浮窗的文件可視區，並靠左下方顯示。考慮各螢幕的工作區及 DPI。沒有文件範圍時，依序使用編輯視窗所在螢幕、主螢幕的可用工作區。 |
+
+- 由 [`TsfPopupAnchor::Resolve()`](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/TsfPopupAnchor.cpp) 判定座標可信度，[`PopupPlacement.h`](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/PopupPlacement.h) 處理螢幕和放置邊界。[`TsfTextService.cpp`](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTextService.cpp) 中的 `TrackPopupLocation()`、`SchedulePopupRecheck()`、`OnPopupRecheck()` 與 `PopupLayoutSession` 負責顯示後的重查與結果套用。浮窗能畫得出來，還須看定位狀態才能知道座標是否可靠。只有可靠位置可以成為可靠快取。暫用座標不可自行升級為快取或傳到下一輪組字。
+- 使用非同步唯讀 edit session 重查，維持按鍵及選字的正常反應。160 ms 到期後仍可保留目前有效的暫用位置，後續排版通知也可以帶回有效座標。對已在翻頁或滑鼠正指向候選列的情況，沿用現有的點選位置保護。套用延遲結果前，重新確認查詢仍屬於目前欄位、目前的浮窗及這輪輸入。選完、取消、切走焦點後，遲到回呼不得重新顯示浮窗。
+- 方向鍵、Tab、滑鼠點擊、滾輪、焦點切換、視窗移動、跨螢幕、DPI 或可視區域變動，都可能使舊位置失效。焦點未變仍要驗證插入位置與畫面。送字後不能把上一字的座標當成下一字的確切位置。沒有可用座標就用後備位置，一旦收到可信的新座標，依現有的候選操作規則決定何時移回。
+- 曾討論過整輪鎖死浮窗的位置、用固定字寬推算下一個插入點、改用 Word 的 `Window.GetPoint` 或額外的游標事件。整輪鎖定會讓錯放在左下角的浮窗失去復原機會，固定字寬會遇到自動換行或不同字寬的問題。Word 的替代座標在觀測中曾可用，但尚未在故障瞬間證實可靠，故未加入這版。正式修正以通用 TSF 和 Windows 定位為基礎，不依賴偵測 OneDrive 或 WPS。
+
+#### 如何重新診斷及驗證
+
+1. **先在相同版本重現並比對。** 核對實際載入的 Win32／x64 DLL 版本及雜湊。先用空白 Word 文件作對照，再用容易重現的文件，在主螢幕及副螢幕分別做快打、慢打、等待、按 Space、捲動及焦點切換。記下跳動方向及是否仍能輸入中文。使用專門的測試文字。
+2. **對齊同一輪的事件。** 在獨立診斷版記錄 `GetWnd`、`GetScreenExt`、`GetTextExt` 的 HRESULT 和幾何資料，`GetGUIThreadInfo` 是否有焦點與游標，以及採用的定位順位、計時起點與到期點、查詢排入與執行時間、浮窗實際位置、排版或焦點事件。診斷不需要記錄輸入文字或按鍵內容。用這組紀錄判斷是宿主暫時沒有座標、重查尚未執行，還是程式自行把浮窗改到後備位置。
+3. **先寫出會失敗的回歸案例。** 用 [`CinReloadTests.vcxproj`](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/CinReloadTests.vcxproj) 在 Win32 與 x64 建置 `Release`，指定 `/p:TestName=TsfCompositionRecoveryTest`，再執行各架構輸出的測試程式。[測試原始碼](https://github.com/jeremy-dshu/OpenTPM/blob/v1.5.29.2/Source/Loaders/Windows-TSF/KeyKeyTSF/TsfCompositionRecoveryTest.cpp)可搜尋下列案例：
+   - `idle_after_two_reads_keeps_hint_at_original_position` 與 `space_after_both_deadlines_keeps_position_without_new_timer`。重查用完、座標仍無效時，暫用位置維持，按 Space 也不重啟計時。
+   - `late_invalid_read_leaves_hint_in_place` 與 `layout_still_recovers_after_both_deadlines`。遲到的無效結果不移走浮窗，之後收到有效排版資訊仍可重新定位。
+   - `wheel_discards_position_even_after_rechecks_stop`、`moved_viewport_rejects_provisional_coordinates`、`provisional_caret_is_not_reused_after_commit`。實際畫面變動或送字會使暫用位置失效。
+   - `late_read_after_selection_cannot_reopen_or_commit` 與 `late_read_after_focus_loss_cannot_recreate_popup`。已完成選字或切走焦點時，不採用舊查詢結果。
+
+原始隔離修正在 1.4.27.1 的 x64 對照中，191 項測試有 6 項失敗。修正後 Win32、x64 各通過全部 191 項。修正隨 1.5.28.1 打包，並保留在 v1.5.29.2。v1.5.29.2 的 `TsfCompositionRecoveryTest` 在 Win32、x64 各通過 195 項，另各通過 25 項送字測試與 7 項焦點回歸測試。使用者回報一次試用未再遇到跳動。不同 Word 文件、同步狀態、螢幕排列及 DPI 組合仍需各自做實機驗證。
 
 ### 加強 TSF 安全輸入
 
