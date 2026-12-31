@@ -41,11 +41,13 @@ OpenTPM 自研且有權自行授權的原創程式碼採 BSD-3-Clause 授權，�
 
 [Inputs](https://github.com/jeremy-dshu/OpenTPM/tree/v1.4.26.1/Inputs) 保存本版離線建置所使用的輕鬆及全字庫倉頡 `.cin`、對應授權、修改紀錄與 SHA-256 資訊。詞庫後續仍由各自的 repository 維護。安裝檔使用 GitHub Releases 發布，不放入 Git 原始碼歷史。
 
-## 版本變更紀錄範本
+## 版本變更紀錄
 
 v1.5.29.2這次版本的更新有相當多的問題被修復，更詳細的修正方式，可以參考change.md。
 
 新增功能：覆蓋式更新，使用者無須移除舊程式，即可以安裝方式更新程式。
+
+2026.12.31 Jeremy Dshu
 
 ```markdown
 ### 核心問題：選字框會跳動
