@@ -129,8 +129,10 @@ int main()
             context.range.textReads == 0, "release_path_has_no_diagnostic_or_text_reads");
         KeyKeyTextServiceTestAccess::Focus(service, nullptr);
     }
-    for (InputScope scope : { IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_PRIVATE, IS_DIGITS }) {
-        for (unsigned int failure = 0; failure != 10; ++failure) {
+    const InputScope scopes[] = { IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_PRIVATE,
+        IS_NUMERIC_PIN, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET, IS_DIGITS };
+    for (InputScope scope : scopes) {
+        for (unsigned int failure = 0; failure != 14; ++failure) {
             ScopeReadRefusalContext context;
             context.property.inputScope.scopes[0] = scope;
             context.property.inputScope.count = 1;
@@ -145,7 +147,7 @@ int main()
             check(service->OnKeyDown(&context, 'M', 0, &eaten) == S_OK && !eaten &&
                 KeyKeyTextServiceTestAccess::Native(service), "declared_scope_actual_key_is_native");
 
-            // The TSF context is unchanged when the newly focused field is unknown.
+            // A missing or ambiguous read is not evidence that a password field was left.
             switch (failure) {
             case 0: context.propertyResult = E_NOTIMPL; break;
             case 1: context.propertyResult = E_NOINTERFACE; break;
@@ -161,47 +163,70 @@ int main()
                 context.property.inputScope.scopes[0] = IS_DEFAULT;
                 break;
             case 9: context.property.inputScope.result = E_FAIL; break;
+            case 10: context.property.type = VT_EMPTY; break;
+            case 11: context.property.inputScope.count = 0; break;
+            case 12: context.property.result = S_FALSE; break;
+            case 13:
+                context.property.inputScope.scopes[0] = IS_DEFAULT;
+                context.property.inputScope.result = S_FALSE;
+                break;
             }
-            check(KeyKeyTextServiceTestAccess::Read(service, &context) == InputScopePolicy::Normal,
-                "failed_same_context_read_does_not_retain_restriction");
-            // This context deliberately has no insertion interface. Reaching it
-            // proves the write guard did not retain the earlier protected policy.
-            check(KeyKeyTextServiceTestAccess::Apply(service, &context) == E_NOINTERFACE,
-                "write_guard_does_not_reuse_prior_scope");
-            eaten = FALSE;
-            check(service->OnTestKeyDown(&context, 'M', 0, &eaten) == S_OK && eaten &&
-                KeyKeyTextServiceTestAccess::Stored(service) == InputScopePolicy::Normal &&
-                service->IsChineseMode() && service->IsFullWidthMode(),
-                "failed_scope_read_restores_chinese_preference");
-            eaten = FALSE;
-            check(service->OnKeyDown(&context, 'M', 0, &eaten) == S_OK && eaten &&
-                service->IsChineseMode(), "failed_scope_read_actual_key_reaches_engine");
+            if (expected == InputScopePolicy::Secure) {
+                check(KeyKeyTextServiceTestAccess::Read(service, &context) == InputScopePolicy::Secure,
+                    "protected_scope_survives_unavailable_read");
+                check(KeyKeyTextServiceTestAccess::Apply(service, &context) == S_OK &&
+                    KeyKeyTextServiceTestAccess::Native(service), "protected_write_never_attempts_insert");
+                eaten = TRUE;
+                check(service->OnTestKeyDown(&context, 'M', 0, &eaten) == S_OK && !eaten &&
+                    KeyKeyTextServiceTestAccess::Native(service), "protected_test_key_remains_native");
+                eaten = TRUE;
+                check(service->OnKeyDown(&context, 'M', 0, &eaten) == S_OK && !eaten &&
+                    KeyKeyTextServiceTestAccess::Stored(service) == InputScopePolicy::Secure &&
+                    KeyKeyTextServiceTestAccess::Native(service), "protected_actual_key_remains_native");
+            }
+            else {
+                check(KeyKeyTextServiceTestAccess::Read(service, &context) == InputScopePolicy::Normal &&
+                    KeyKeyTextServiceTestAccess::Apply(service, &context) == E_NOINTERFACE,
+                    "ordinary_digits_do_not_latch_secure_policy");
+                eaten = FALSE;
+                check(service->OnTestKeyDown(&context, 'M', 0, &eaten) == S_OK && eaten &&
+                    service->IsChineseMode() && service->IsFullWidthMode(),
+                    "unavailable_digits_restore_chinese_preference");
+                eaten = FALSE;
+                check(service->OnKeyDown(&context, 'M', 0, &eaten) == S_OK && eaten,
+                    "unavailable_digits_actual_key_reaches_engine");
+            }
             KeyKeyTextServiceTestAccess::Focus(service, nullptr);
             check(context.references == 1 && context.range.references == 1 &&
                 context.property.references == 1 && context.property.inputScope.references == 1,
                 "scope_references_are_released");
         }
     }
-    for (InputScope scope : { IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_PRIVATE, IS_DIGITS }) {
+    for (InputScope scope : scopes) {
         FakeContext context;
         context.property.inputScope.scopes[0] = scope;
         context.property.inputScope.count = 1;
         KeyKeyTextServiceTestAccess::Focus(service, &context);
-        // A language-bar read must not seed a restriction for a later failed read.
+        // The language bar may be the first observer of a protected field.
         service->ToggleChineseModeFromLangBar();
         context.property.result = E_FAIL;
         BOOL eaten = FALSE;
         const auto policy = KeyKeyTextServiceTestAccess::Read(service, &context);
         service->OnTestKeyDown(&context, 'M', 0, &eaten);
-        check(policy == InputScopePolicy::Normal && eaten && service->IsChineseMode(),
-            "langbar_read_does_not_cache_restriction");
+        const bool secure = scope != IS_DIGITS;
+        check(policy == (secure ? InputScopePolicy::Secure : InputScopePolicy::Normal) &&
+            !!eaten == !secure && service->IsChineseMode() == !secure,
+            "langbar_secure_read_protects_following_key");
         context.property.result = S_OK;
         context.property.inputScope.scopes[0] = IS_DEFAULT;
-        const auto normal = KeyKeyTextServiceTestAccess::Read(service, &context);
+        eaten = FALSE;
+        check(service->OnTestKeyDown(&context, 'M', 0, &eaten) == S_OK && eaten &&
+            service->IsChineseMode() && service->IsFullWidthMode(),
+            "explicit_normal_restores_preferences_in_reused_context");
         context.property.result = E_FAIL;
         eaten = FALSE;
         service->OnTestKeyDown(&context, 'M', 0, &eaten);
-        check(normal == InputScopePolicy::Normal && eaten && service->IsChineseMode(),
+        check(eaten && service->IsChineseMode(),
             "normal_then_failed_read_remains_compatible");
         KeyKeyTextServiceTestAccess::Focus(service, nullptr);
     }
@@ -216,7 +241,7 @@ int main()
         context.property.result = E_FAIL;
         eaten = TRUE;
         check(service->OnTestKeyDown(&context, 'M', 0, &eaten) == S_OK && !eaten &&
-            KeyKeyTextServiceTestAccess::Stored(service) == InputScopePolicy::Normal &&
+            KeyKeyTextServiceTestAccess::Stored(service) == InputScopePolicy::Secure &&
             !service->IsChineseMode() && !service->IsFullWidthMode(),
             "failed_scope_read_preserves_english_halfwidth_preference");
         eaten = TRUE;

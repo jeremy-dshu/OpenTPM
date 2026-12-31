@@ -251,8 +251,16 @@ begin
   Result := '';
   NeedsRestart := False;
   ExtractTransactionFiles;
+#ifdef UpgradeResumePackage
+  if not UpgradeMode or
+     (GetIniString('OpenTPM', 'Version', '', AddBackslash(UpgradeDirectory) + 'installation.ini') <>
+      ExpandConstant('{param:ResumeFrom|}')) then begin
+    Result := '原本準備更新的 OpenTPM 版本已變更或已移除，本次續辦已停止。';
+    Exit;
+  end;
+#endif
   if UpgradeMode then begin
-    Result := PrepareUpgrade;
+    Result := PrepareUpgrade(NeedsRestart);
     Exit;
   end;
   if not AdminCommand('/preflight "' + ExpandConstant('{app}') + '"') then begin
@@ -393,7 +401,9 @@ begin
 #ifdef RollbackFixture
         InjectFailure('upgrade-after-registry');
 #endif
-        if UpgradeCommand('/upgrade-commit "' + UpgradeDirectory + '" ' + TransactionId) then begin
+        if UpgradeCommand('/upgrade-commit "' + UpgradeDirectory + '" ' + TransactionId + ' "' +
+          ExpandConstant('{tmp}\OpenTPM-Rollback-x86.dll') + '" "' +
+          ExpandConstant('{tmp}\OpenTPM-Rollback-x64.dll') + '"') then begin
           UpgradeCommitted := True;
           Log('UPGRADE_COMMIT_COMPLETE');
         end else if UpgradeCommandCode = 4104 then begin
@@ -426,6 +436,11 @@ procedure DeinitializeSetup;
 begin
   if UpgradeMode then begin
     FinalizeUpgrade;
+#ifdef UpgradeResumePackage
+    if UpgradeCommitted then
+      if not UpgradeCommand('/upgrade-resume-cleanup "' + UpgradeDirectory + '" "' +
+        ExpandConstant('{srcexe}') + '"') then Log('UPGRADE_RESUME_CLEANUP_PENDING');
+#endif
     Exit;
   end;
   if not InstallCommitted and (UserPrepared or AdminPrepared or RegistrationAttempted) then

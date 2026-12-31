@@ -1,4 +1,4 @@
-# OpenTPM TSF：現行程式入口（1.4.26.1）
+# OpenTPM 1.5.29.2 TSF 入口
 
 本文件對應本發行目錄的標準安裝組態 `OPENTPM_STANDARD_INSTALL`。
 發行根目錄的 `Setup/manifest.json` 記錄套件身分；
@@ -22,6 +22,16 @@
 繁簡轉換只套用於送出的中文；候選仍來自所選 .cin。
 此路徑不需要 KeyKeyServer 或舊 RPC 用戶端。
 
+## 組字框與候選窗定位
+
+`TsfPopupAnchor::Resolve` 依序檢查 TSF 插入點、焦點視窗的系統游標、能確認為同一插入點的快取。這三種結果均為 `Reliable`。
+送字完成後，原插入點不再作為確切座標。若仍在相同文件檢視，視窗、焦點、文件範圍、螢幕及 DPI 都吻合，才允許以最近的可靠位置暫時顯示（`Compensating`）。
+沒有安全可用的位置時，採用第四順位（`Fallback`），優先放在文件可視區域左下方。
+
+`TsfTextService.cpp` 以第一次無法可靠定位為起點，目標在第 80 和第 160 毫秒提出唯讀查詢。從字根切換到候選窗共用同一起點與次數上限。
+第 160 毫秒結束主動重查。舊位置仍符合條件時，組字框或候選窗可在本次組字中留在原位。後續 TSF 排版通知仍可更新位置。補償位置不會寫入可靠快取，也不會帶到下一次組字。
+方向鍵、Tab、滑鼠點擊、滾輪及焦點變更會使舊位置失效。滑鼠觀測僅限目前 UI 執行緒，不保存點擊內容。若無法觀測，停用暫時補償並保留四個定位順位。
+
 ## 輸入方式與狀態
 
 同一 TSF COM 服務提供 `CinInputMethod.h` 定義的三個 Windows profile：
@@ -32,8 +42,8 @@ OpenTPM 輕鬆詞庫、OpenTPM 全字庫倉頡、OpenTPM 通用輸入。
 - 左 Shift 輕按切換中／英；Shift＋Space 切換全／半形。
 - Ctrl＋Alt＋Shift＋`[` 指定簡體輸出；Ctrl＋Alt＋Shift＋`]` 指定繁體輸出。
 - 候選框為十列直式，支援鍵盤與滑鼠選字。
-- Password、NumericPassword、Private 使用安全輸入政策；Digits 使用數字直出政策。
-  這些路徑取消未確認組字，讓控制項處理原生輸入。
+- Password、NumericPassword、Private、Numeric PIN、Alphanumeric PIN 與 Alphanumeric PIN Set 使用安全輸入政策。多個標記同時出現時，安全政策優先於 Digits 的一般數字直出。
+  這些路徑取消未確認組字，讓控制項處理原生輸入。已辨識為安全欄位時，讀取失敗、空值及空清單都會維持保護，直到確認其他用途或焦點切換到新環境。
 - 焦點或組字生命週期的處理必須保留宿主與非同步 edit session 的檢查。
 
 `%direct` 在字碼後按 Space 才送字，例如：

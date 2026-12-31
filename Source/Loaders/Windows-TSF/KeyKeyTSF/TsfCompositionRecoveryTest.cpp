@@ -214,6 +214,15 @@ struct KeyKeyTextServiceTestAccess
     { return service->m_candidateWindow.GetBounds(bounds); }
     static bool RecheckPending(KeyKeyTextService* service)
     { return service->m_popupRecheckDeadline != 0; }
+    static ULONGLONG RecheckDeadline(KeyKeyTextService* service)
+    { return service->m_popupRecheckDeadline; }
+    static bool Compensating(KeyKeyTextService* service)
+    { return service->m_popupLocation.state == KeyKeyTSF::PopupLocationState::Compensating; }
+    static void Mouse(UINT message)
+    {
+        MOUSEHOOKSTRUCT mouse = {};
+        KeyKeyTextService::PopupMouseProc(HC_ACTION, message, reinterpret_cast<LPARAM>(&mouse));
+    }
     static unsigned Rechecks(KeyKeyTextService* service)
     { return service->m_popupRechecks; }
     static void FireRecheck(KeyKeyTextService* service)
@@ -251,6 +260,141 @@ namespace
 
 namespace
 {
+    void CheckPopupCompensation()
+    {
+        RecoveryContext context;
+        context.view.document = { 30, 30, 580, 440 };
+        context.view.caret = { 118, 120, 119, 142 };
+        auto service = Access::Create(&context);
+        if (!service) { Check(false, "create_compensation_service"); return; }
+        Access::Seed(service, &context, "ab");
+        Check(Input(service, &context, VK_SPACE) && Input(service, &context, VK_RETURN),
+            "commit_from_known_position");
+        context.view.caret = {};
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        RECT hint = {}, candidate = {};
+        Check(Input(service, &context, 'A') && HintAccess::Bounds(Access::Hint(service), &hint) &&
+            hint.left == 118 && hint.bottom == 120 && Access::RecheckPending(service),
+            "first_missing_caret_after_commit_keeps_hint_and_rechecks");
+        const ULONGLONG first = Access::RecheckDeadline(service);
+        Access::FireRecheck(service);
+        Check(first && Access::RecheckDeadline(service) == first + 80,
+            "second_deadline_is_160_from_first_failure");
+        Check(Input(service, &context, 'B') && Input(service, &context, VK_SPACE) &&
+            Access::CandidateBounds(service, &candidate) && candidate.left == 118 &&
+            Access::Rechecks(service) == 1 && Access::RecheckDeadline(service) == first + 80,
+            "space_does_not_restart_compensation_or_retry_budget");
+        context.view.caret = { 146, 120, 147, 142 };
+        const UINT writes = context.writes;
+        Access::FireRecheck(service);
+        Check(Access::CandidateBounds(service, &candidate) && candidate.left == 146 &&
+            !Access::RecheckPending(service) && context.writes == writes,
+            "fresh_caret_replaces_compensation_without_replaying_commit");
+
+        Input(service, &context, VK_RETURN);
+        context.view.caret = {};
+        Input(service, &context, 'A');
+        Check(Access::Compensating(service), "next_commit_reuses_new_real_position");
+        RECT heldHint = {};
+        HintAccess::Bounds(Access::Hint(service), &heldHint);
+        const UINT readsBeforeIdle = context.layoutReads;
+        Access::FireRecheck(service);
+        Access::FireRecheck(service);
+        Access::FireRecheck(service);
+        Check(!Access::RecheckPending(service) && Access::Compensating(service) &&
+            context.layoutReads == readsBeforeIdle + 2 &&
+            HintAccess::Bounds(Access::Hint(service), &hint) && EqualRect(&hint, &heldHint),
+            "idle_after_two_reads_keeps_hint_at_original_position");
+        Check(Input(service, &context, 'B') && Input(service, &context, VK_SPACE) &&
+            Access::Compensating(service) && Access::CandidateBounds(service, &candidate) &&
+            candidate.left == 146 && !Access::RecheckPending(service),
+            "space_after_both_deadlines_keeps_position_without_new_timer");
+        context.view.caret = { 171, 110, 172, 132 };
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(Access::CandidateBounds(service, &candidate) && candidate.left == 171 &&
+            !Access::Compensating(service) && !Access::RecheckPending(service),
+            "layout_still_recovers_after_both_deadlines");
+
+        for (UINT message : { WM_LBUTTONDOWN, WM_RBUTTONDOWN, WM_MOUSEWHEEL, WM_MOUSEHWHEEL,
+                              VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_TAB }) {
+            context.view.caret = { 118, 120, 119, 142 };
+            Access::Seed(service, &context, "ab");
+            Input(service, &context, VK_SPACE);
+            Input(service, &context, VK_RETURN);
+            context.view.caret = {};
+            if (message >= WM_MOUSEFIRST)
+                Access::Mouse(message);
+            else
+                service->OnKeyTraceDown(message, 0);
+            Check(Input(service, &context, 'A') && !Access::Compensating(service) &&
+                HintAccess::Bounds(Access::Hint(service), &hint) && hint.left == 30,
+                "pointer_wheel_navigation_or_tab_invalidates_between_commits");
+        }
+        context.view.caret = { 118, 120, 119, 142 };
+        Access::Seed(service, &context, "ab");
+        Input(service, &context, VK_SPACE);
+        Input(service, &context, VK_RETURN);
+        context.view.caret = {};
+        Input(service, &context, 'A');
+        Access::Mouse(WM_MOUSEMOVE);
+        Access::Present(service, &context);
+        Check(Access::Compensating(service), "hover_alone_preserves_compensation");
+        Access::FireRecheck(service);
+        Access::FireRecheck(service);
+        const bool heldBeforeWheel = Access::Compensating(service) && !Access::RecheckPending(service);
+        Access::Mouse(WM_MOUSEWHEEL);
+        Access::Present(service, &context);
+        Check(heldBeforeWheel && !Access::Compensating(service) && HintAccess::Bounds(Access::Hint(service), &hint) &&
+            hint.left == 30, "wheel_discards_position_even_after_rechecks_stop");
+
+        context.view.caret = { 118, 120, 119, 142 };
+        Access::Seed(service, &context, "ab");
+        context.view.caret = {};
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(Access::Compensating(service), "unchanged_view_relayout_preserves_visual_anchor");
+        context.queueLayouts = true;
+        const UINT priorWrites = context.writes;
+        Access::FireRecheck(service);
+        Access::FireRecheck(service);
+        Check(context.pendingLayouts.size() == 1 && !Access::RecheckPending(service) &&
+            Access::Compensating(service) && HintAccess::Bounds(Access::Hint(service), &hint) &&
+            hint.left == 118, "late_host_retains_hint_with_only_one_pending_read");
+        context.CompleteLayouts();
+        context.queueLayouts = false;
+        Check(Access::Compensating(service) && HintAccess::Bounds(Access::Hint(service), &hint) &&
+            hint.left == 118 && !Access::RecheckPending(service),
+            "late_invalid_read_leaves_hint_in_place");
+        context.view.caret = { 151, 120, 152, 142 };
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(HintAccess::Bounds(Access::Hint(service), &hint) && hint.left == 151 &&
+            context.writes == priorWrites, "late_valid_layout_restores_position_without_editing");
+        context.view.caret = {};
+        OffsetRect(&context.view.document, 10, 20);
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(!Access::Compensating(service) && HintAccess::Bounds(Access::Hint(service), &hint) &&
+            hint.left == 40 && hint.bottom == 460, "moved_viewport_rejects_provisional_coordinates");
+        context.view.caret = { 151, 120, 152, 142 };
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(Input(service, &context, VK_SPACE), "show_candidates_after_layout_restored");
+        context.view.caret = {};
+        service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
+        Check(Access::Compensating(service) && Input(service, &context, VK_RETURN) &&
+            Input(service, &context, 'A') && !Access::Compensating(service) &&
+            HintAccess::Bounds(Access::Hint(service), &hint) && hint.left == 40,
+            "provisional_caret_is_not_reused_after_commit");
+        context.view.caret = { 130, 120, 131, 142 };
+        Access::Seed(service, &context, "ab");
+        Input(service, &context, VK_SPACE);
+        Input(service, &context, VK_RETURN);
+        Access::Focus(service, nullptr);
+        Access::Focus(service, &context);
+        context.view.caret = {};
+        Check(Input(service, &context, 'A') && !Access::Compensating(service) &&
+            HintAccess::Bounds(Access::Hint(service), &hint) && hint.left == 40,
+            "focus_loss_discards_position_even_when_returning_to_same_view");
+        Access::Destroy(service);
+    }
+
     void CheckPopupPlacement()
     {
         using namespace KeyKeyTSF;
@@ -307,24 +451,24 @@ namespace
         PopupAnchor location;
         context.view.document = { 30, 30, 580, 440 };
         context.view.caret = {};
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.atDocumentBottom &&
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Fallback &&
             location.caret.left == 30 && location.caret.bottom == 440, "first_zero_rect_uses_document_bottom_left");
         context.view.caret = { 100, 90, 100, 112 };
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && !location.atDocumentBottom &&
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Reliable &&
             EqualRect(&location.caret, &context.view.caret), "exact_caret_precedes_fallback");
         context.view.anchorResult = TF_E_NOLAYOUT;
         context.range.equalityResult = S_OK;
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && !location.atDocumentBottom &&
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Reliable &&
             location.caret.left == 100, "same_insertion_can_keep_recent_caret");
         context.range.equalityResult = E_NOTIMPL;
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.atDocumentBottom,
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Fallback,
             "range_identity_alone_cannot_prove_same_insertion");
         OffsetRect(&context.view.document, 10, 20);
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.atDocumentBottom &&
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Fallback &&
             location.document.left == 40, "moved_document_rejects_stale_cache");
         context.view.anchorResult = S_OK;
         context.view.caret = { 5, 5, 5, 24 };
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.atDocumentBottom,
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &location) && location.state == PopupLocationState::Fallback,
             "foreign_caret_on_screen_but_outside_editor_is_rejected");
         context.view.document = {};
         context.view.caret = {};
@@ -347,6 +491,7 @@ namespace
         Access::FireRecheck(service);
         Check(!Access::RecheckPending(service) && context.layoutReads == readsAfterLayout,
             "layout_success_cancels_timer_and_queued_timer_message");
+        Access::Mouse(WM_LBUTTONDOWN);
         context.view.caret = {};
         service->OnLayoutChange(&context, TF_LC_CHANGE, &context.view);
         Check(HintAccess::ShowOnPrivateDesktop(Access::Hint(service)), "hint_really_visible_before_selection");
@@ -470,6 +615,13 @@ namespace
         Access::FireRecheck(service);
         Check(!Access::CandidateBounds(service, &candidate) && !Access::RecheckPending(service) &&
             context.writes == writes, "read_session_dismisses_restricted_field_without_writes");
+        context.property.result = E_FAIL;
+        BOOL native = TRUE;
+        Check(service->OnTestKeyDown(&context, 'A', 0, &native) == S_OK && !native &&
+            !service->IsChineseMode() && Access::State(service).compositionText.empty() &&
+            !Access::State(service).candidateVisible && context.writes == writes,
+            "popup_scope_read_protects_next_key_after_failure");
+        context.property.result = S_OK;
         context.property.inputScope.scopes[0] = IS_DEFAULT;
         Access::Destroy(service);
     }
@@ -482,6 +634,7 @@ namespace
         BYTE keyboard[256] = {};
         SetKeyboardState(keyboard);
         CheckPopupPlacement();
+        CheckPopupCompensation();
         HWND editor = CreateWindowExW(0, L"STATIC", L"", WS_POPUP | WS_VISIBLE,
             30, 40, 560, 420, nullptr, nullptr, g_moduleInstance, nullptr);
         HWND field = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE,
@@ -499,12 +652,12 @@ namespace
         POINT expected = { 24, 26 };
         ClientToScreen(field, &expected);
         Check(initialized && resolver.Resolve(kReadCookie, &context, nullptr, &anchor) &&
-            !anchor.atDocumentBottom && anchor.owner == field &&
+            anchor.state == KeyKeyTSF::PopupLocationState::Reliable && anchor.owner == field &&
             anchor.caret.left == expected.x && anchor.caret.top == expected.y,
             "windows_caret_from_focused_child_maps_to_screen");
         resolver.Clear();
         context.view.owner = sibling;
-        Check(resolver.Resolve(kReadCookie, &context, nullptr, &anchor) && anchor.atDocumentBottom,
+        Check(resolver.Resolve(kReadCookie, &context, nullptr, &anchor) && anchor.state == KeyKeyTSF::PopupLocationState::Fallback,
             "sibling_windows_caret_never_positions_popup_in_other_field");
         DestroyCaret();
         DestroyWindow(editor);
@@ -679,7 +832,8 @@ int wmain()
     Check(!Access::Pending(service) && Access::State(service).compositionText == L"AX" &&
         Access::Apply(service, &context, oldState, oldGeneration) == S_OK,
         "stale_generation_timer_and_edit_are_ignored");
-    for (InputScope scope : { IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_PRIVATE, IS_DIGITS }) {
+    for (InputScope scope : { IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_PRIVATE, IS_DIGITS,
+        IS_NUMERIC_PIN, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET }) {
         Access::Seed(service, &context, "ax");
         context.property.inputScope.scopes[0] = scope;
         BOOL eaten = TRUE;

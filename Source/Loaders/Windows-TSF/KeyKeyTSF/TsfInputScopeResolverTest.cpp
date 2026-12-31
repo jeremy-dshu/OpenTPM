@@ -324,7 +324,8 @@ int wmain()
         return 8;
     context.propertyResult = S_OK;
     context.property.type = VT_EMPTY;
-    if (ReadInputScopePolicy(&context, 1, InputScopePolicy::Secure) != InputScopePolicy::Normal)
+    if (ReadInputScopePolicy(&context, 1, InputScopePolicy::Secure) != InputScopePolicy::Secure ||
+        ReadInputScopePolicy(&context, 1) != InputScopePolicy::Normal)
         return 9;
 
     context.property.type = VT_UNKNOWN;
@@ -492,11 +493,12 @@ int wmain()
 
     diagnosticContext.property.inputScope.result = S_OK;
     diagnosticContext.property.type = VT_EMPTY;
-    if (FAILED(ReadInputScopePolicyInEditSession(&diagnosticContext, kReadCookie,
-            &policy, &diagnostics)) || policy != InputScopePolicy::Normal ||
-        diagnostics.stage != InputScopeReadStage::Complete ||
+    policy = InputScopePolicy::Secure;
+    if (SUCCEEDED(ReadInputScopePolicyInEditSession(&diagnosticContext, kReadCookie,
+            &policy, &diagnostics)) || policy != InputScopePolicy::Secure ||
+        diagnostics.stage != InputScopeReadStage::Value ||
         diagnostics.requestResult != E_PENDING || diagnostics.editResult != E_PENDING ||
-        diagnostics.valueType != VT_EMPTY || !diagnostics.readSucceeded)
+        diagnostics.valueType != VT_EMPTY || diagnostics.readSucceeded)
         return 36;
     if (ReadInputScopePolicy(nullptr, 1, InputScopePolicy::Secure, &diagnostics) !=
             InputScopePolicy::Secure || diagnostics.stage != InputScopeReadStage::None ||

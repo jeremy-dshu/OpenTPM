@@ -32,9 +32,14 @@ namespace
         std::vector<UpgradeValue> registry;
     };
 
+    const wchar_t* const kUpgradeEngines[] = { L"x86\\KeyKeyTSF.dll", L"x64\\KeyKeyTSF.dll" };
+    const wchar_t* const kStagedEngines[] = { L"engine32.new", L"engine64.new" };
+    const wchar_t* const kRetiredEngines[] = { L"engine32.old", L"engine64.old" };
+
 #if defined(OPENTPM_USER_SETUP_TEST)
     fs::path g_upgradeFixtureRoot;
     std::wstring g_upgradeFixtureNonce;
+    bool g_failUpgradeEngineSwitch = false;
 #endif
 
     std::array<unsigned, 4> UpgradeVersion(const std::wstring& text)
@@ -190,6 +195,19 @@ namespace
         return CleanupHash(ReadBytes(path, 128 * 1024 * 1024));
     }
 
+    const UpgradeFile* FindUpgradeFile(const std::vector<UpgradeFile>& files, const wchar_t* name)
+    {
+        const auto item = std::find_if(files.begin(), files.end(), [name](const UpgradeFile& file) {
+            return !_wcsicmp(file.name.c_str(), name);
+        });
+        return item == files.end() ? nullptr : &*item;
+    }
+
+    bool IsUpgradeEngine(const wchar_t* name)
+    {
+        return !_wcsicmp(name, kUpgradeEngines[0]) || !_wcsicmp(name, kUpgradeEngines[1]);
+    }
+
     std::vector<UpgradeFile> UpgradePlan(const wchar_t* path)
     {
         std::wstring text;
@@ -251,10 +269,6 @@ namespace
         UpgradeProtected(root, true);
         for (const wchar_t* name : { L"installation.ini", L"OpenTPMUserSetup.exe", L"OpenTPM-Uninstall.exe",
             L"unins000.exe", L"unins000.dat" }) UpgradeProtected(root / name, false);
-#if !defined(OPENTPM_USER_SETUP_TEST)
-        ValidateRemovalRoot(root.c_str());
-        ValidateMethodManagerRoot(root.c_str());
-#endif
         Require(UpgradeIni(root, L"Layout") == L"1" && UpgradeIni(root, L"MethodManager") == L"1" &&
             UpgradeIni(root, L"AvailableMethods") == L"7", "Installed layout does not support in-place upgrade");
         const unsigned methods = GetPrivateProfileIntW(L"OpenTPM", L"Methods", 8, InstallLayout::NativePath(root / L"installation.ini").c_str());
@@ -278,14 +292,106 @@ namespace
         const auto plan = UpgradePlan(planPath);
         for (const auto& file : plan) {
             const fs::path path = root / UpgradeRelative(file.name);
-            const bool core = !_wcsicmp(file.name.c_str(), L"x86\\KeyKeyTSF.dll") ||
-                !_wcsicmp(file.name.c_str(), L"x64\\KeyKeyTSF.dll");
-            if (core && (Missing(path) || UpgradeHash(path) != file.hash))
-                throw UpgradeFailure(ERROR_NOT_SUPPORTED, "This updater does not replace a changed TSF engine");
+            if (IsUpgradeEngine(file.name.c_str()))
+                Require(!Missing(path), "Installed TSF engine is missing");
             if (!Missing(path) && UpgradeHash(path) != file.hash) UpgradeWritable(path);
         }
         for (const wchar_t* name : { L"unins000.exe", L"unins000.dat" }) UpgradeWritable(root / name);
+#if !defined(OPENTPM_USER_SETUP_TEST)
+        ValidateRemovalRoot(root.c_str());
+        ValidateMethodManagerRoot(root.c_str());
+#endif
         return methods;
+    }
+
+    fs::path UpgradeResumeDirectory(const fs::path& root)
+    {
+        return root.parent_path() / (root.filename().wstring() + L".restart-" + OPENTPM_VERSION_WTEXT);
+    }
+
+    void ScheduleUpgradeResume(const wchar_t* requested, const wchar_t* installer, const wchar_t* expectedHash)
+    {
+        UpgradeAdministrator();
+        const auto root = UpgradePath(requested);
+        UpgradeProtected(root, true);
+        UpgradeProtected(root / L"installation.ini", false);
+        const auto previous = UpgradeIni(root, L"Version");
+        const auto registry = UpgradeRegistry();
+        auto path = UpgradeRegistryText(registry, L"InstallLocation");
+        if (path.empty()) path = UpgradeRegistryText(registry, L"Inno Setup: App Path");
+        auto saved = fs::path(path).lexically_normal();
+        if (saved.filename().empty()) saved = saved.parent_path();
+        Require(!path.empty() && !_wcsicmp(saved.c_str(), root.c_str()) &&
+            UpgradeVersion(UpgradeRegistryText(registry, L"DisplayVersion")) == UpgradeVersion(previous) &&
+            UpgradeVersion(previous) < UpgradeVersion(OPENTPM_VERSION_WTEXT),
+            "Cannot schedule an upgrade for a different installation");
+
+        const auto bytes = ReadBytes(installer, 128 * 1024 * 1024);
+        Require(CleanupHash(bytes) == expectedHash, "Reboot installer failed the embedded hash check");
+        const auto folder = UpgradeResumeDirectory(root);
+        const auto setup = folder / L"OpenTPM-Resume.exe";
+        const auto command = L"\"" + setup.wstring() + L"\" /ResumeFrom=" + previous + L" /NORESTART /LOG";
+        Require(command.size() < MAX_PATH && setup.wstring().find_first_of(L"\"\r\n") == std::wstring::npos,
+            "Reboot installer command is too long or unsafe");
+#if defined(OPENTPM_USER_SETUP_TEST)
+        Require(!g_upgradeFixtureNonce.empty(), "Reboot upgrade fixture is not isolated");
+        const auto keyPath = L"Software\\OpenTPM\\UpgradeFixture\\" + g_upgradeFixtureNonce + L"\\RunOnce";
+#else
+        const std::wstring keyPath = L"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce";
+#endif
+        const wchar_t keyName[] = L"OpenTPMProgramUpgrade";
+        RequirePlainRegistryTree(UpgradeHive(), keyPath);
+        HKEY key = nullptr;
+        Require(RegCreateKeyExW(UpgradeHive(), keyPath.c_str(), 0, nullptr, 0,
+            KEY_QUERY_VALUE | KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, &key, nullptr) == ERROR_SUCCESS,
+            "Cannot prepare the reboot continuation");
+        try {
+            wchar_t pending[MAX_PATH] = {};
+            DWORD size = sizeof(pending);
+            const LONG status = RegGetValueW(key, nullptr, keyName, RRF_RT_REG_SZ, nullptr, pending, &size);
+            Require(status == ERROR_FILE_NOT_FOUND || (status == ERROR_SUCCESS && command == pending),
+                "Another OpenTPM reboot upgrade is already scheduled");
+            if (Missing(folder))
+                Require(CreateDirectoryW(InstallLayout::NativePath(folder).c_str(), nullptr),
+                    "Cannot create the protected reboot directory");
+            UpgradeProtected(folder, true);
+            if (Missing(setup)) WriteNew(setup, bytes);
+            Require(UpgradeHash(setup) == expectedHash, "Protected reboot installer did not verify");
+            Require(RegSetValueExW(key, keyName, 0, REG_SZ, reinterpret_cast<const BYTE*>(command.c_str()),
+                static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS,
+                "Cannot register the reboot continuation");
+        } catch (...) {
+            RegCloseKey(key);
+            throw;
+        }
+        RegCloseKey(key);
+    }
+
+    void CleanupUpgradeResume(const wchar_t* requested, const wchar_t* invoked)
+    {
+        UpgradeAdministrator();
+        const auto root = UpgradePath(requested);
+        const auto folder = UpgradeResumeDirectory(root);
+        const auto setup = folder / L"OpenTPM-Resume.exe";
+        if (_wcsicmp(setup.c_str(), fs::path(invoked).lexically_normal().c_str()) ||
+            UpgradeVersion(UpgradeIni(root, L"Version")) != UpgradeVersion(OPENTPM_VERSION_WTEXT))
+            return;
+        UpgradeProtected(folder, true);
+#if defined(OPENTPM_USER_SETUP_TEST)
+        UpgradeProtected(setup, false);
+#else
+        RequireProtectedFile(setup);
+#endif
+        if (DeleteFileW(InstallLayout::NativePath(setup).c_str())) {
+            RemoveDirectoryW(InstallLayout::NativePath(folder).c_str());
+            return;
+        }
+#if !defined(OPENTPM_USER_SETUP_TEST)
+        // SetupLdr may still be running from this path. Remove only its own copy.
+        Require(MoveFileExW(InstallLayout::NativePath(setup).c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT),
+            "Cannot retire the completed reboot installer");
+        MoveFileExW(InstallLayout::NativePath(folder).c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+#endif
     }
 
     void UpgradeNumber(std::vector<BYTE>& bytes, DWORD value)
@@ -447,6 +553,10 @@ namespace
     void CleanUpgrade(const fs::path& backup, const UpgradeState& state)
     {
         std::set<fs::path> owned = { L"state.bin", L"ready", L"committed", L"restored", L"files" };
+        for (unsigned index = 0; index < ARRAYSIZE(kUpgradeEngines); ++index) {
+            owned.insert(kStagedEngines[index]);
+            owned.insert(kRetiredEngines[index]);
+        }
         for (const auto& file : state.oldFiles) {
             fs::path path = fs::path(L"files") / UpgradeRelative(file.name);
             while (!path.empty()) { owned.insert(path); path = path.parent_path(); }
@@ -458,6 +568,10 @@ namespace
             UpgradeProtected(backup / relative, entry.is_directory());
         }
         for (const auto& file : state.oldFiles) RemoveFile(backup / L"files" / UpgradeRelative(file.name));
+        for (unsigned index = 0; index < ARRAYSIZE(kUpgradeEngines); ++index) {
+            RemoveFile(backup / kStagedEngines[index]);
+            RemoveFile(backup / kRetiredEngines[index]);
+        }
         std::vector<fs::path> directories;
         for (const auto& relative : owned) if (relative != L"files" && relative.parent_path() != fs::path() &&
             !Missing(backup / relative) && fs::is_directory(InstallLayout::NativePath(backup / relative))) directories.push_back(relative);
@@ -559,7 +673,131 @@ namespace
         return 0;
     }
 
-    int CommitUpgrade(const wchar_t* requested, const std::wstring& transaction)
+    int RecoverUpgrade(const wchar_t* requested)
+    {
+        UpgradeAdministrator();
+        const auto root = UpgradePath(requested);
+        const auto prefix = root.filename().wstring() + L".upgrade-";
+        std::wstring pending;
+        for (const auto& entry : fs::directory_iterator(InstallLayout::NativePath(root.parent_path()))) {
+            const auto name = entry.path().filename().wstring();
+            if (name.size() < prefix.size() || _wcsnicmp(name.c_str(), prefix.c_str(), prefix.size()))
+                continue;
+            Require(pending.empty(), "Multiple upgrade backups need manual review");
+            pending = name.substr(prefix.size());
+            (void)UpgradeBackup(root, pending);
+        }
+        return pending.empty() ? 0 : RollbackUpgrade(requested, pending);
+    }
+
+    struct UpgradeEngineHandle
+    {
+        HANDLE handle = INVALID_HANDLE_VALUE;
+        ~UpgradeEngineHandle() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
+        UpgradeEngineHandle() = default;
+        UpgradeEngineHandle(const UpgradeEngineHandle&) = delete;
+        UpgradeEngineHandle& operator=(const UpgradeEngineHandle&) = delete;
+
+        void Open(const fs::path& path)
+        {
+            UpgradeProtected(path, false);
+            handle = CreateFileW(InstallLayout::NativePath(path).c_str(), GENERIC_READ | GENERIC_WRITE | DELETE, 0,
+                nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+            if (handle == INVALID_HANDLE_VALUE) {
+                const DWORD error = GetLastError();
+                if (error == ERROR_SHARING_VIOLATION || error == ERROR_LOCK_VIOLATION || error == ERROR_USER_MAPPED_FILE)
+                    throw UpgradeFailure(ERROR_SHARING_VIOLATION, "The TSF engine became busy before commit");
+                throw UpgradeFailure(error, "Cannot reserve the TSF engine for upgrade");
+            }
+        }
+
+        std::wstring Hash() const
+        {
+            LARGE_INTEGER length = {}, beginning = {};
+            Require(GetFileSizeEx(handle, &length) && length.QuadPart > 0 && length.QuadPart <= 128 * 1024 * 1024 &&
+                SetFilePointerEx(handle, beginning, nullptr, FILE_BEGIN), "Cannot inspect reserved TSF engine");
+            const DWORD size = static_cast<DWORD>(length.QuadPart);
+            std::vector<BYTE> bytes(size);
+            DWORD read = 0;
+            Require(ReadFile(handle, bytes.data(), size, &read, nullptr) && read == size,
+                "Cannot read reserved TSF engine");
+            return CleanupHash(bytes);
+        }
+
+        bool Rename(const fs::path& destination) const
+        {
+            const auto path = InstallLayout::NativePath(destination);
+            const auto nameBytes = static_cast<DWORD>(path.size() * sizeof(wchar_t));
+            std::vector<BYTE> buffer(sizeof(FILE_RENAME_INFO) + nameBytes, 0);
+            const auto info = reinterpret_cast<FILE_RENAME_INFO*>(buffer.data());
+            info->FileNameLength = nameBytes;
+            std::memcpy(info->FileName, path.data(), nameBytes);
+            return SetFileInformationByHandle(handle, FileRenameInfo, info, static_cast<DWORD>(buffer.size())) != FALSE;
+        }
+    };
+
+    void CommitUpgradeEngines(const fs::path& root, const fs::path& backup, const UpgradeState& state,
+        const std::array<const wchar_t*, 2>& sources)
+    {
+        struct Engine
+        {
+            UpgradeEngineHandle oldFile, newFile;
+            fs::path installed, staged, retired;
+            const UpgradeFile* planned = nullptr;
+            bool oldMoved = false, newMoved = false;
+        };
+        std::array<Engine, 2> engines;
+        for (unsigned index = 0; index < engines.size(); ++index) {
+            auto& engine = engines[index];
+            const auto oldFile = FindUpgradeFile(state.oldFiles, kUpgradeEngines[index]);
+            const auto planned = FindUpgradeFile(state.plan, kUpgradeEngines[index]);
+            Require(oldFile && planned, "Both TSF engines must be recorded in the upgrade");
+            engine.installed = root / kUpgradeEngines[index];
+            Require(UpgradeHash(engine.installed) == oldFile->hash, "Installed TSF engine changed during upgrade");
+            if (oldFile->hash == planned->hash) continue;
+            Require(sources[index] != nullptr, "New TSF engine payload is missing");
+            const auto bytes = ReadBytes(sources[index], 128 * 1024 * 1024);
+            Require(CleanupHash(bytes) == planned->hash, "Staged TSF engine differs from the upgrade plan");
+            engine.staged = backup / kStagedEngines[index];
+            engine.retired = backup / kRetiredEngines[index];
+            WriteNew(engine.staged, bytes);
+            engine.newFile.Open(engine.staged);
+            engine.oldFile.Open(engine.installed);
+            Require(engine.oldFile.Hash() == oldFile->hash && engine.newFile.Hash() == planned->hash,
+                "Reserved TSF engines did not verify");
+            engine.planned = planned;
+        }
+
+        // Hold both changing images until they are replaced and verified. Their
+        // exclusive handles keep a host from loading a partly switched pair.
+        try {
+            for (auto& engine : engines) if (engine.planned) {
+                Require(engine.oldFile.Rename(engine.retired), "Cannot retire the original TSF engine");
+                engine.oldMoved = true;
+            }
+            for (auto& engine : engines) if (engine.planned) {
+                Require(engine.newFile.Rename(engine.installed), "Cannot publish the new TSF engine");
+                engine.newMoved = true;
+#if defined(OPENTPM_USER_SETUP_TEST)
+                if (g_failUpgradeEngineSwitch) throw std::runtime_error("Injected TSF engine switch failure");
+#endif
+                Require(engine.newFile.Hash() == engine.planned->hash && FlushFileBuffers(engine.newFile.handle),
+                    "Published TSF engine did not verify");
+            }
+            WriteNew(backup / L"committed", {});
+        } catch (...) {
+            bool restored = true;
+            for (auto& engine : engines) if (engine.newMoved && !engine.newFile.Rename(engine.staged))
+                restored = false;
+            for (auto& engine : engines) if (engine.oldMoved && !engine.oldFile.Rename(engine.installed))
+                restored = false;
+            Require(restored, "TSF switch rollback needs the protected backup");
+            throw;
+        }
+    }
+
+    int CommitUpgrade(const wchar_t* requested, const std::wstring& transaction,
+        const std::array<const wchar_t*, 2>& engines = {})
     {
         UpgradeAdministrator();
         const auto root = UpgradePath(requested), backup = UpgradeBackup(root, transaction);
@@ -574,7 +812,8 @@ namespace
         const auto state = LoadUpgrade(backup, root, transaction);
         if (!UpgradeMarker(backup, L"committed")) {
             Require(UpgradeMarker(backup, L"ready") && !UpgradeMarker(backup, L"restored"), "Upgrade was not ready to commit");
-            for (const auto& file : state.plan) if (_wcsicmp(file.name.c_str(), L"installation.ini"))
+            for (const auto& file : state.plan) if (_wcsicmp(file.name.c_str(), L"installation.ini") &&
+                !IsUpgradeEngine(file.name.c_str()))
                 Require(UpgradeHash(root / UpgradeRelative(file.name)) == file.hash, "New program file failed verification");
             Require(UpgradeVersion(UpgradeIni(root, L"Version")) == UpgradeVersion(state.target) &&
                 GetPrivateProfileIntW(L"OpenTPM", L"Methods", 8, InstallLayout::NativePath(root / L"installation.ini").c_str()) == state.methods,
@@ -585,7 +824,7 @@ namespace
             const auto registry = UpgradeRegistry();
             Require(UpgradeVersion(UpgradeRegistryText(registry, L"DisplayVersion")) == UpgradeVersion(state.target),
                 "New product registration version did not verify");
-            WriteNew(backup / L"committed", {});
+            CommitUpgradeEngines(root, backup, state, engines);
         }
         try { CleanUpgrade(backup, state); return 0; }
         catch (const std::exception&) { return 4104; }
@@ -599,8 +838,16 @@ namespace
             BeginUpgrade(arguments[2], arguments[3], arguments[4], arguments[5]);
         } else if (count == 4 && !wcscmp(arguments[1], L"/upgrade-rollback")) {
             result = RollbackUpgrade(arguments[2], arguments[3]);
+        } else if (count == 3 && !wcscmp(arguments[1], L"/upgrade-recover")) {
+            result = RecoverUpgrade(arguments[2]);
         } else if (count == 4 && !wcscmp(arguments[1], L"/upgrade-commit")) {
             result = CommitUpgrade(arguments[2], arguments[3]);
+        } else if (count == 6 && !wcscmp(arguments[1], L"/upgrade-commit")) {
+            result = CommitUpgrade(arguments[2], arguments[3], { arguments[4], arguments[5] });
+        } else if (count == 5 && !wcscmp(arguments[1], L"/upgrade-defer")) {
+            ScheduleUpgradeResume(arguments[2], arguments[3], arguments[4]);
+        } else if (count == 4 && !wcscmp(arguments[1], L"/upgrade-resume-cleanup")) {
+            CleanupUpgradeResume(arguments[2], arguments[3]);
         } else return false;
         return true;
     }

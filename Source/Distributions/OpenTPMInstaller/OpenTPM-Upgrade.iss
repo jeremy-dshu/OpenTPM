@@ -71,7 +71,6 @@ function UpgradeFailureText: String;
 begin
   case UpgradeCommandCode of
     32: Result := '仍有程式正在使用需要更新的 OpenTPM 檔案。請關閉相關程式後重試；舊版本與個人資料保留。';
-    50: Result := '這份安裝包需要更換輸入引擎，尚不支援直接覆蓋。請保留個人資料，依一般移除／安裝流程更新。';
     1638: Result := '已安裝相同或較新的 OpenTPM，未覆蓋或降版。';
     3010: Result := '此安裝位置尚有等待重新啟動的檔案作業。請儲存工作並重新啟動 Windows 後重試。';
   else
@@ -99,7 +98,10 @@ begin
   end;
 end;
 
-function PrepareUpgrade: String;
+function PrepareUpgrade(var NeedsRestart: Boolean): String;
+var
+  ResumeRequested: Boolean;
+  ResumeInstaller: String;
 begin
   Result := '';
   if UpgradeBegun then begin
@@ -120,8 +122,32 @@ begin
     Result := '升級檔案清單驗證失敗，尚未修改任何檔案。';
     Exit;
   end;
+  if not UpgradeCommand('/upgrade-recover "' + UpgradeDirectory + '"') then begin
+    Result := '前次升級尚未完成回復。請關閉使用 OpenTPM 的程式後重試，並保留升級備份。';
+    Exit;
+  end;
   if not UpgradeCommand('/upgrade-check "' + UpgradeDirectory + '" "{#OPENTPM_VERSION_TEXT}" "' + UpgradePlanPath + '"') then begin
     Result := UpgradeFailureText;
+#ifdef UpgradeResumeSource
+    if UpgradeCommandCode = 32 then begin
+      if WizardSilent then
+        ResumeRequested := ExpandConstant('{param:DeferUpgrade|0}') = '1'
+      else
+        ResumeRequested := SuppressibleMsgBox(Result + #13#10 +
+          '要保留舊版，並在重新啟動後由管理員登入時開啟這次的更新嗎？',
+          mbConfirmation, MB_YESNO, IDNO) = IDYES;
+      if ResumeRequested then begin
+        ExtractTemporaryFile('OpenTPM-Resume.exe');
+        ResumeInstaller := ExpandConstant('{tmp}\OpenTPM-Resume.exe');
+        if UpgradeCommand('/upgrade-defer "' + UpgradeDirectory + '" "' + ResumeInstaller + '" "{#UpgradeResumeSHA256}"') then begin
+          NeedsRestart := True;
+          Result := '新版已暫存。請儲存工作並重新啟動 Windows。管理員登入後會開啟更新精靈，舊版在更新完成前仍可使用。';
+          Log('UPGRADE_RESTART_SCHEDULED');
+        end else
+          Result := '無法安排重新啟動後續辦。舊版與個人資料已保留，請查看安裝紀錄。';
+      end;
+    end;
+#endif
     Exit;
   end;
   UpgradeMethods := StrToIntDef(UpgradeCommandItem, -1);

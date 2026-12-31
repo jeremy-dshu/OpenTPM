@@ -5,6 +5,7 @@
 #include "CinTableCrypto.h"
 #include "CinTableValidation.h"
 #include "OpenTPMInstallLayout.h"
+#include "OpenTPMVersion.h"
 #include <msctf.h>
 #include <algorithm>
 #include <cstdio>

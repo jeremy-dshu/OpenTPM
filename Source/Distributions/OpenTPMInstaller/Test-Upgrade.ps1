@@ -20,7 +20,7 @@ if (-not $fixture.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) -or
     throw 'Supply a fresh upgrade fixture below Source/artifacts/OpenTPM/.../Fixtures/.'
 }
 $package = [IO.Path]::GetFullPath($PackageRoot)
-$baseline = Join-Path (Split-Path -Parent $release) 'release-1.2.26.1-20261212'
+$baseline = Join-Path (Split-Path -Parent $release) 'release-1.5.28.1-20261230'
 $plan = Join-Path $package 'upgrade-files.txt'
 foreach ($file in @($plan,$InnoCompiler,$UpgradeFixtureHelper,(Join-Path $baseline 'Setup\manifest.json'))) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw ('Missing test input: ' + $file) }
@@ -67,7 +67,9 @@ function Read-LiveState {
         [ordered]@{Tag=$language.LanguageTag;Tips=@($language.InputMethodTips)}
     })
     $session = Get-Item -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager'
-    [ordered]@{Languages=$tips;Pending=$session.GetValue('PendingFileRenameOperations');Pending2=$session.GetValue('PendingFileRenameOperations2')} |
+    $runOnce = Get-Item -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\RunOnce' -ErrorAction SilentlyContinue
+    $pendingResume = if ($runOnce) { $runOnce.GetValue('OpenTPMProgramUpgrade') }
+    [ordered]@{Languages=$tips;Pending=$session.GetValue('PendingFileRenameOperations');Pending2=$session.GetValue('PendingFileRenameOperations2');Resume=$pendingResume} |
         ConvertTo-Json -Depth 8 -Compress
 }
 function Run-Installer([string]$File,[string]$Name,[string[]]$Extra=@()) {
@@ -109,7 +111,7 @@ foreach ($line in Get-Content -LiteralPath $plan -Encoding UTF8) {
     New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
     Copy-Item -LiteralPath $source -Destination $destination
 }
-'[OpenTPM]','Version=1.2.26.1','Layout=1','Methods=3','AvailableMethods=7','MethodManager=1' |
+'[OpenTPM]','Version=1.5.28.1','Layout=1','Methods=3','AvailableMethods=7','MethodManager=1' |
     Set-Content -LiteralPath (Join-Path $oldPayload 'installation.ini') -Encoding ASCII
 foreach ($name in @('user\settings.dat','user\profile.dat','effect\custom.wav','generic\active.cin.enc','generic\active.key.dpapi','external-source.cin')) {
     $path = Join-Path $personal $name
@@ -125,7 +127,7 @@ $oldSource = Join-Path $fixture 'Old-Upgrade-Fixture.iss'
 [Setup]
 AppId={#FixtureAppId}
 AppName=OpenTPM isolated upgrade fixture
-AppVersion=1.2.26.1
+AppVersion=1.5.28.1
 DefaultDirName={#FixtureRoot}\app
 DefaultGroupName=CustomGroup
 DisableDirPage=yes
@@ -151,71 +153,43 @@ Root: HKCU; Subkey: "Software\OpenTPM\UpgradeFixture\{#FixtureNonce}"; ValueType
 '@ | Set-Content -LiteralPath $oldSource -Encoding UTF8
 & $InnoCompiler '/Qp' "/DFixtureRoot=$fixture" "/DFixtureAppId=$appId" "/DFixtureNonce=$nonce" "/DOldPayload=$oldPayload" $oldSource *> (Join-Path $fixture 'old-compile.log')
 if ($LASTEXITCODE -ne 0) { throw 'Old upgrade fixture compilation failed.' }
-Check ((Run-Installer (Join-Path $fixture 'Old-Upgrade-Fixture.exe') 'old-install') -eq 0) 'old 1.2.26.1 native installation succeeds'
+Check ((Run-Installer (Join-Path $fixture 'Old-Upgrade-Fixture.exe') 'old-install') -eq 0) 'old 1.5.28.1 native installation succeeds'
 $foreign = Join-Path $app '保留.cin'
 [IO.File]::WriteAllText($foreign,'unowned program-directory file',[Text.UTF8Encoding]::new($false))
 $foreignHash = (Get-FileHash -LiteralPath $foreign).Hash
 $oldState = Snapshot
 Check (@(Read-Files $menu).Count -eq 2) 'old custom Start group contains both shortcuts'
-Check ((Run-Check '1.2.26.1') -eq 1638) 'same version is refused numerically'
+Check ((Run-Check '1.5.28.1') -eq 1638) 'same version is refused numerically'
 Check ((Run-Check '1.1.14.1') -eq 1638) 'older target is refused numerically'
-Check ((Run-Check $releaseVersion) -eq 50) 'previous release requires changed-engine handling despite increasing version'
+Check ((Run-Check $releaseVersion) -eq 0) 'preflight accepts the actual prior engines when available'
 Check ((Run-Check $releaseVersion (Join-Path $fixture 'other')) -ne 0) 'test adapter rejects another installation root'
-Check ((Snapshot) -ceq $oldState) 'read-only preflight and refusals preserve old state'
+Check ((Snapshot) -ceq $oldState) 'read-only preflight preserves old state'
 $helperHash = (Get-FileHash -LiteralPath (Join-Path $package 'OpenTPMUserSetup.exe')).Hash
 $planHash = (Get-FileHash -LiteralPath $plan).Hash
-& $InnoCompiler '/Qp' '/DRollbackFixture' "/DFixtureRoot=$fixture" "/DUpgradeFixtureNonce=$nonce" "/DUpgradeFixtureHelper=$UpgradeFixtureHelper" "/DPackageRoot=$package" "/DHelperSHA256=$helperHash" "/DUpgradePlanSHA256=$planHash" "/DSetupOutput=$fixture" (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss') *> (Join-Path $fixture 'new-compile.log')
+$setupSource = Join-Path $PSScriptRoot 'OpenTPM-Setup.iss'
+$compile = @('/Qp','/DRollbackFixture',"/DFixtureRoot=$fixture","/DUpgradeFixtureNonce=$nonce",
+    "/DUpgradeFixtureHelper=$UpgradeFixtureHelper","/DPackageRoot=$package","/DHelperSHA256=$helperHash",
+    "/DUpgradePlanSHA256=$planHash","/DSetupOutput=$fixture")
+& $InnoCompiler @compile /DUpgradeResumePackage $setupSource *> (Join-Path $fixture 'resume-compile.log')
+if ($LASTEXITCODE -ne 0) { throw 'Upgrade continuation fixture compilation failed.' }
+$resumeSource = Join-Path $fixture 'OpenTPM-Upgrade-Resume.exe'
+$resumeHash = (Get-FileHash -LiteralPath $resumeSource).Hash
+& $InnoCompiler @compile "/DUpgradeResumeSource=$resumeSource" "/DUpgradeResumeSHA256=$resumeHash" $setupSource *> (Join-Path $fixture 'new-compile.log')
 if ($LASTEXITCODE -ne 0) { throw 'New upgrade fixture compilation failed.' }
 $setup = Join-Path $fixture 'OpenTPM-Setup-Rollback-Fixture.exe'
-foreach ($name in @('x86\KeyKeyTSF.dll','x64\KeyKeyTSF.dll')) {
-    Check ((Get-FileHash -LiteralPath (Join-Path $app $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $package $name)).Hash) "$name genuinely differs from previous release"
+$engines = @('x86\KeyKeyTSF.dll','x64\KeyKeyTSF.dll')
+function Check-UpgradedEnginePair {
+    foreach ($name in $engines) {
+        Check ((Get-FileHash -LiteralPath (Join-Path $app $name)).Hash -ceq (Get-FileHash -LiteralPath (Join-Path $package $name)).Hash) "installed $name matches the new release"
+    }
 }
-$refused = Run-Installer $setup 'actual-previous-engine-refusal'
-Check ($refused -ne 0) 'installer refuses replacing the previous release engines'
-Check ((Get-Content -LiteralPath (Join-Path $fixture 'actual-previous-engine-refusal.log') -Raw).Contains('UPGRADE_COMMAND exit=50')) 'installer reaches the changed-engine safety guard'
-Check ((Snapshot) -ceq $oldState) 'actual previous release refusal leaves all old state unchanged'
-Check (No-UpgradeBackup) 'refusal occurs before creating an upgrade backup'
-Check ((Read-LiveState) -ceq $liveBefore) 'actual refusal leaves real input methods and reboot queue unchanged'
-$scenarios += [ordered]@{Name='actual-previous-engine-refusal';ExitCode=$refused;OldSnapshotRestored=$true}
-
-# The following checks use the same isolated app with a synthetic prior
-# four-part version. This tests a normal lower-to-higher version transition.
-$syntheticVersion='1.1.16.0'
-'[OpenTPM]',("Version=$syntheticVersion"),'Layout=1','Methods=3','AvailableMethods=7','MethodManager=1' |
-    Set-Content -LiteralPath (Join-Path $app 'installation.ini') -Encoding ASCII
-Set-ItemProperty -LiteralPath ('Registry::HKEY_CURRENT_USER\'+$arpPath) -Name DisplayVersion -Value $syntheticVersion
-$oldState = Snapshot
-Check ((Run-Check $releaseVersion) -eq 50) 'lower synthetic version passes numeric ordering but changed engines remain refused'
-$refused = Run-Installer $setup 'synthetic-changing-engines'
-Check ($refused -ne 0) 'installer refuses changed engines despite a valid increasing version'
-Check ((Get-Content -LiteralPath (Join-Path $fixture 'synthetic-changing-engines.log') -Raw).Contains('UPGRADE_COMMAND exit=50')) 'installer reaches changed-engine safety guard'
-Check ((Snapshot) -ceq $oldState) 'changed-engine refusal leaves every byte and registry value unchanged'
-Check (No-UpgradeBackup) 'changed-engine refusal occurs before backup'
-Check ((Read-LiveState) -ceq $liveBefore) 'changed-engine refusal leaves live state untouched'
-$scenarios += [ordered]@{Name='synthetic-changing-engines';ExitCode=$refused;OldSnapshotRestored=$true}
-
-# Keep the established rollback and unchanged-engine transaction coverage by
-# making the isolated fixture's core bytes identical to the new package.
-foreach ($name in @('x86\KeyKeyTSF.dll','x64\KeyKeyTSF.dll')) {
-    Copy-Item -LiteralPath (Join-Path $package $name) -Destination (Join-Path $app $name) -Force
+foreach ($name in $engines) {
+    Check ((Get-FileHash -LiteralPath (Join-Path $app $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $package $name)).Hash) "$name genuinely differs from the prior release"
 }
-$oldState = Snapshot
-Check ((Run-Check $releaseVersion) -eq 0) 'increasing version is supported for unchanged-engine fixture'
-$core = Join-Path $app 'x64\KeyKeyTSF.dll'
-$coreBytes = [IO.File]::ReadAllBytes($core)
-$differentCore = [byte[]]$coreBytes.Clone()
-$differentCore[$differentCore.Length-1] = $differentCore[$differentCore.Length-1] -bxor 1
-try {
-    [IO.File]::WriteAllBytes($core,$differentCore)
-    $changedCoreState = Snapshot
-    Check ((Run-Check $releaseVersion) -eq 50) 'changing the TSF core is refused by the supported upgrade policy'
-    Check ((Snapshot) -ceq $changedCoreState) 'unsupported core change is refused without further mutation'
-} finally { [IO.File]::WriteAllBytes($core,$coreBytes) }
-Check ((Snapshot) -ceq $oldState) 'core-policy fixture restores the original old bytes'
 $locked = [IO.File]::Open((Join-Path $app 'OpenTPM-InputMethods.exe'),[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
-try { Check ((Run-Check $releaseVersion) -eq 32) 'changing locked file is refused before writes' }
+try { Check ((Run-Check $releaseVersion) -eq 32) 'locked changing file is detected before writes' }
 finally { $locked.Dispose() }
-Check ((Snapshot) -ceq $oldState) 'locked-file refusal preserves programs, journal, entry and data'
+Check ((Snapshot) -ceq $oldState) 'locked-file preflight preserves the old program and personal data'
 foreach ($stage in $FailureStages) {
     $code = Run-Installer $setup $stage @('/Components=core,easy',('/FailAt='+$stage))
     Check ($code -ne 0) ($stage+' reports failure')
@@ -226,6 +200,19 @@ foreach ($stage in $FailureStages) {
     Check ((Read-LiveState) -ceq $liveBefore) ($stage+' preserves real input methods and pending reboot operations')
     $scenarios += [ordered]@{Name=$stage;ExitCode=$code;OldSnapshotRestored=$true}
 }
+Check ((Run-Installer $setup 'upgrade-direct' @('/Components=core,easy')) -eq 0) 'unlocked package replaces both actual previous engines'
+Check-UpgradedEnginePair
+Check (No-UpgradeBackup) 'direct upgrade retires its successful transaction backup'
+Check ((@(Read-Files $personal) | ConvertTo-Json -Depth 5 -Compress) -ceq $personalBefore) 'direct upgrade preserves personal files'
+Check ((Get-Content -LiteralPath (Join-Path $fixture 'upgrade-direct.log') -Raw) -notmatch 'FIXTURE_USER_COMMAND=/(prepare |activate )|FIXTURE_REGISTRATION ') 'direct upgrade skips personal preparation and machine registration'
+Check ((Run-Installer (Join-Path $app 'unins000.exe') 'direct-uninstall') -eq 0) 'direct upgrade keeps a usable uninstall journal'
+$deadline = [DateTime]::UtcNow.AddSeconds(10)
+while ((Test-Path -LiteralPath (Join-Path $app 'unins000.exe')) -and [DateTime]::UtcNow -lt $deadline) {
+    Start-Sleep -Milliseconds 100
+}
+Check ((Run-Installer (Join-Path $fixture 'Old-Upgrade-Fixture.exe') 'baseline-for-reboot') -eq 0) 'restore a clean previous release for the deferred case'
+$oldState = Snapshot
+
 if (-not ('OpenTPMUpgradeFixtureNative' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
@@ -236,11 +223,38 @@ public static class OpenTPMUpgradeFixtureNative {
 }
 '@
 }
+$resumeKey = $machinePath + '\RunOnce'
+$staged = Join-Path $fixture ("app.restart-$releaseVersion\OpenTPM-Resume.exe")
 $loaded = [OpenTPMUpgradeFixtureNative]::LoadLibraryW((Join-Path $app 'x64\KeyKeyTSF.dll'))
-Check ($loaded -ne [IntPtr]::Zero) 'old unchanged TSF DLL is actually loaded'
-try { Check ((Run-Installer $setup 'upgrade-success' @('/Components=core,easy')) -eq 0) 'upgrade succeeds with the unchanged TSF DLL mapped' }
-finally { if ($loaded -ne [IntPtr]::Zero) { Check ([OpenTPMUpgradeFixtureNative]::FreeLibrary($loaded)) 'loaded fixture DLL is released before uninstall' } }
-Check ((Get-Content -LiteralPath (Join-Path $fixture 'upgrade-success.log') -Raw) -notmatch 'FIXTURE_USER_COMMAND=/(prepare |activate )|FIXTURE_REGISTRATION ') 'successful upgrade skips fresh user preparation, activation and DLL registration'
+Check ($loaded -ne [IntPtr]::Zero) 'the real previous x64 engine is mapped without registration'
+try {
+    Check ((Run-Check $releaseVersion) -eq 32) 'preflight reports a loaded changing engine'
+    Check ((Run-Installer $setup 'locked-without-defer') -eq 7) 'locked upgrade reports the preparation error without scheduling'
+    Check ((Snapshot) -ceq $oldState) 'locked refusal leaves the original program and registration byte-for-byte'
+    Check ((Run-Installer $setup 'deferred' @('/DeferUpgrade=1')) -eq 8) 'deferred upgrade requests restart instead of success'
+    Check ((Get-Content -LiteralPath (Join-Path $fixture 'deferred.log') -Raw).Contains('UPGRADE_RESTART_SCHEDULED')) 'installer writes the deferred result'
+    Check ((Snapshot) -ceq $oldState) 'scheduling keeps both original engines, program files, ARP and personal data'
+    Check (No-UpgradeBackup) 'deferred request precedes the program transaction'
+    Check ((Get-FileHash -LiteralPath $staged).Hash -ceq $resumeHash) 'the protected staged executable matches the embedded package'
+    $entry=@(Read-Registry $resumeKey)
+    Check ($entry.Count -eq 1 -and $entry[0].Name -eq 'OpenTPMProgramUpgrade' -and $entry[0].Value -ceq ('"'+$staged+'" /ResumeFrom=1.5.28.1 /NORESTART /LOG')) 'the startup command binds to the protected copy and original version'
+    Check ((Run-Installer $setup 'deferred-repeat' @('/DeferUpgrade=1')) -eq 8) 'repeating the deferred request is idempotent'
+    Check ((@(Read-Registry $resumeKey).Count -eq 1) -and ((Snapshot) -ceq $oldState)) 'repeat preserves one continuation and old state'
+    Check ((Run-Installer $staged 'resume-while-busy' @('/ResumeFrom=1.5.28.1')) -eq 7) 'continuation never overwrites the engine if it is still mapped'
+    Check ((Snapshot) -ceq $oldState) 'still-busy continuation leaves installed files unchanged'
+} finally {
+    if ($loaded -ne [IntPtr]::Zero) { Check ([OpenTPMUpgradeFixtureNative]::FreeLibrary($loaded)) 'isolation releases the mapped old engine' }
+}
+# Simulate RunOnce consumption and an unlocked post-restart launch inside the fixture.
+Remove-ItemProperty -LiteralPath ('Registry::HKEY_CURRENT_USER\'+$resumeKey) -Name OpenTPMProgramUpgrade
+Check ((Run-Installer $staged 'resume-wrong-version' @('/ResumeFrom=1.4.26.1')) -eq 7) 'a stale continuation is rejected'
+Check ((Snapshot) -ceq $oldState) 'wrong-version continuation leaves installed state unchanged'
+Check ((Run-Installer $staged 'upgrade-resumed' @('/ResumeFrom=1.5.28.1','/Components=core,easy')) -eq 0) 'continuation replaces both engines after lock release'
+Check-UpgradedEnginePair
+Check ((Get-Content -LiteralPath (Join-Path $fixture 'upgrade-resumed.log') -Raw).Contains('UPGRADE_COMMIT_COMPLETE')) 'continuation verifies and commits the installed version'
+Check ((Get-Content -LiteralPath (Join-Path $fixture 'upgrade-resumed.log') -Raw) -notmatch 'FIXTURE_USER_COMMAND=/(prepare |activate )|FIXTURE_REGISTRATION ') 'continuation skips personal preparation and machine registration'
+$scenarios += [ordered]@{Name='direct-changed-engines';ExitCode=0;NewEngineHashesVerified=$true}
+$scenarios += [ordered]@{Name='defer-and-resume';ResumeSimulated=$true;OldSnapshotPreservedUntilResume=$true;NewEngineHashesVerified=$true}
 $ini = Get-Content -LiteralPath (Join-Path $app 'installation.ini') -Raw
 foreach ($name in @('easy\default.cin','easy\change.md')) {
     Check ((Get-FileHash -LiteralPath (Join-Path $app $name)).Hash -ceq (Get-FileHash -LiteralPath (Join-Path $package $name)).Hash) ('installed supplied file matches exactly: '+$name)
@@ -270,11 +284,11 @@ Check ((Get-FileHash -LiteralPath $foreign).Hash -ceq $foreignHash) 'uninstall p
 Check (@(Read-Registry $arpPath).Count -eq 0 -and @(Read-Registry $machinePath).Count -eq 0) 'fixture uninstall removes only its own registration'
 Check ((@(Read-Files $personal) | ConvertTo-Json -Depth 5 -Compress) -ceq $personalBefore) 'fixture uninstall retains all personal and external source bytes'
 Check ((Read-LiveState) -ceq $liveBefore) 'complete upgrade test leaves live input methods and reboot queue unchanged'
-[ordered]@{Checks=$script:checks;Failures=0;Scenarios=$scenarios;BaselineVersion='1.2.26.1';NewVersion=$releaseVersion;
-    ActualPreviousEnginesRejected=$true;SyntheticLowerVersion=$syntheticVersion;SyntheticChangedEnginesRejected=$true;
+[ordered]@{Checks=$script:checks;Failures=0;Scenarios=$scenarios;BaselineVersion='1.5.28.1';NewVersion=$releaseVersion;
+    ActualPreviousEnginesUpgraded=$true;LoadedChangingEngineDeferred=$true;DeferredSnapshotUnchanged=$true;ResumeSimulated=$true;BothNewEngineHashesVerified=$true;ContinuationSHA256=$resumeHash;
     FixtureRoot=$fixture;FixtureNonce=$nonce;ProductionSetupSourceSHA256=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss')).Hash;
     UpgradeFixtureHelperSHA256=(Get-FileHash -LiteralPath $UpgradeFixtureHelper).Hash;UpgradePlanSHA256=$planHash;
-    LoadedUnchangedDllUpgradeVerified=$true;ChangingLockedFileRejected=$true;PersonalDataUnchanged=$true;CustomStartGroupPreserved=$true;
+    ChangingLockedFileRejected=$true;PersonalDataUnchanged=$true;CustomStartGroupPreserved=$true;
     OldSnapshotsRestored=$true;RealTsfUnchanged=$true;PendingRebootQueueUnchanged=$true;
     ActualProductionInstallExecuted=$false;ActualProductionUninstallExecuted=$false} |
     ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $fixture 'results.json') -Encoding UTF8

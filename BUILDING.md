@@ -1,6 +1,6 @@
-# 建置 OpenTPM 1.4.26.1
+# 建置 OpenTPM 1.5.29.2
 
-這份原始碼對應 2026-12-12 的 OpenTPM 1.4.26.1 發布目錄。原有 217 個來源檔案保留原始內容；GitHub 整理另加入詞庫與授權輸入、建置入口及文件。
+這份原始碼對應 2026-12-30 的 OpenTPM 1.5.29.2 發布目錄。原有 217 個來源檔案保留原始內容；GitHub 整理另加入詞庫與授權輸入、建置入口及文件。
 
 ## 建置環境
 
@@ -19,7 +19,7 @@
 
 若只要核對打包輸入與詞庫雜湊，暫不編譯，可加上 `-PrepareOnly`。
 
-入口會從 `Inputs/` 與 `LICENSE/` 準備原建置腳本所需的檔案，再呼叫 `Source/Distributions/OpenTPMInstaller/Build-Setup.ps1`。產物與產生的本機絕對路徑均寫入 `Source/artifacts/OpenTPM/Release-1.4.26.1/`，不納入 Git。
+入口會從 `Inputs/` 與 `LICENSE/` 準備原建置腳本所需的檔案，再呼叫 `Source/Distributions/OpenTPMInstaller/Build-Setup.ps1`。產物與產生的本機絕對路徑均寫入 `Source/artifacts/OpenTPM/Release-1.5.29.2/`，不納入 Git。
 
 打包流程會編譯 Win32/x64 TSF DLL、Cininput、安裝輔助程式，執行輔助程式測試與詞庫格式驗證，再編譯安裝、移除與輸入法管理精靈。建置不會啟動正式安裝或移除，也不會自動簽署產物。
 
@@ -39,4 +39,4 @@
 
 原始碼保留現有測試及歷史驗證文件。部分安裝／升級測試需要額外的舊版安裝包或隔離測試環境，不能把它們的歷史紀錄視為新電腦已通過測試。
 
-原 1.4.26.1 發布紀錄沒有執行正式部署或實際宿主試打；安裝包未簽署。重新建置也不等於完成 Windows 安裝、重開機、移除或真實輸入驗收。版本說明見 [RELEASE-NOTES.md](RELEASE-NOTES.md)。
+1.5.29.2 的隔離驗證未執行正式部署或實際宿主試打；試用安裝包未簽署。重新建置也不等於完成 Windows 安裝、重開機、移除或真實輸入驗收。版本說明見 [RELEASE-NOTES.md](RELEASE-NOTES.md)。

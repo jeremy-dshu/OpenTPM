@@ -117,7 +117,7 @@ namespace
         const auto core = changedCore.find("\tx86\\KeyKeyTSF.dll");
         Require(core >= 64 && core != std::string::npos, "Locate core fixture plan");
         changedCore.replace(core - 64, 64, std::string(64, '0')); WriteNew(badPlan, Bytes(changedCore.c_str()));
-        Check(UpgradeTestError([&] { CheckUpgrade(root.c_str(), target, badPlan.c_str()); }) == 50, "upgrade_rejects_changed_engine");
+        Check(CheckUpgrade(root.c_str(), target, badPlan.c_str()) == 3, "upgrade_accepts_changed_unlocked_engine");
         const HANDLE locked = CreateFileW((root / L"OpenTPMUserSetup.exe").c_str(), GENERIC_READ, 0, nullptr,
             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         Require(locked != INVALID_HANDLE_VALUE, "Lock upgrade fixture");
@@ -150,22 +150,57 @@ namespace
                 UpgradeRegistry().size() == registryBefore.size(), "upgrade_restores_all_original_product_values");
         } catch (...) { FreeLibrary(mapped); throw; }
         FreeLibrary(mapped);
-        BeginUpgrade(root.c_str(), transaction, target, plan.c_str());
-        UpgradeTestReplace(root / L"OpenTPMUserSetup.exe", updated);
-        UpgradeTestReplace(root / L"OpenTPM-Uninstall.exe", updated);
-        UpgradeTestReplace(ini, plannedIni);
-        Require(WritePrivateProfileStringW(L"OpenTPM", L"Methods", L"3", ini.c_str()), "Preserve upgrade method mask");
-        WriteNew(root / L"licenses" / L"new.txt", updated);
-        UpgradeTestText(L"DisplayVersion", target);
+        const auto switchedPlan = g_upgradeFixtureRoot / L"switch.txt";
+        const auto staged32 = g_upgradeFixtureRoot / L"new32.dll";
+        const auto staged64 = g_upgradeFixtureRoot / L"new64.dll";
+        const auto old32 = UpgradeHash(root / kUpgradeEngines[0]);
+        const auto old64 = UpgradeHash(root / kUpgradeEngines[1]);
+        const auto new32 = Bytes("new x86 image"), new64 = Bytes("new x64 image");
+        const auto hash32 = CleanupHash(new32), hash64 = CleanupHash(new64);
+        WriteNew(staged32, new32);
+        WriteNew(staged64, new64);
+        std::string switched = planText;
+        for (unsigned index = 0; index < ARRAYSIZE(kUpgradeEngines); ++index) {
+            const auto pos = switched.find("\t" + fs::path(kUpgradeEngines[index]).u8string());
+            switched.replace(pos - 64, 64, fs::path(index == 0 ? hash32 : hash64).u8string());
+        }
+        WriteNew(switchedPlan, Bytes(switched.c_str()));
+        const std::array<const wchar_t*, 2> staged = { staged32.c_str(), staged64.c_str() };
+        mapped = LoadLibraryW((root / kUpgradeEngines[1]).c_str());
+        Require(mapped != nullptr, "Load changing upgrade engine without registration");
+        Check(UpgradeTestError([&] { CheckUpgrade(root.c_str(), target, switchedPlan.c_str()); }) == 32,
+            "upgrade_defers_a_loaded_changing_engine");
+        FreeLibrary(mapped);
+        const auto prepareSwitch = [&] {
+            BeginUpgrade(root.c_str(), transaction, target, switchedPlan.c_str());
+            UpgradeTestReplace(root / L"OpenTPMUserSetup.exe", updated);
+            UpgradeTestReplace(root / L"OpenTPM-Uninstall.exe", updated);
+            UpgradeTestReplace(ini, plannedIni);
+            Require(WritePrivateProfileStringW(L"OpenTPM", L"Methods", L"3", ini.c_str()), "Preserve upgrade method mask");
+            WriteNew(root / L"licenses" / L"new.txt", updated);
+            UpgradeTestText(L"DisplayVersion", target);
+        };
+        prepareSwitch();
+        g_failUpgradeEngineSwitch = true;
+        const int failedSwitch = UpgradeTestError([&] { CommitUpgrade(root.c_str(), transaction, staged); });
+        g_failUpgradeEngineSwitch = false;
+        Check(failedSwitch != 0 && !UpgradeMarker(backup, L"committed") &&
+            UpgradeHash(root / kUpgradeEngines[0]) == old32 && UpgradeHash(root / kUpgradeEngines[1]) == old64,
+            "upgrade_restores_both_engines_when_switch_is_interrupted");
+        Check(RecoverUpgrade(root.c_str()) == 0 && ReadBytes(ini, 1024) == originalIni &&
+            UpgradeRegistryText(UpgradeRegistry(), L"DisplayVersion") == L"1.14", "upgrade_restores_metadata_after_engine_failure");
+        prepareSwitch();
         const HANDLE cleanupLock = CreateFileW((backup / L"files" / L"unins000.dat").c_str(), GENERIC_READ, FILE_SHARE_READ,
             nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         Require(cleanupLock != INVALID_HANDLE_VALUE, "Lock committed backup cleanup");
-        Check(CommitUpgrade(root.c_str(), transaction) == 4104 && UpgradeMarker(backup, L"committed"),
+        Check(CommitUpgrade(root.c_str(), transaction, staged) == 4104 && UpgradeMarker(backup, L"committed"),
             "upgrade_marks_commit_before_cleanup_failure");
         Check(RollbackUpgrade(root.c_str(), transaction) == 4104 && ReadBytes(root / L"OpenTPMUserSetup.exe", 128) == updated,
             "upgrade_never_reverts_committed_program");
         CloseHandle(cleanupLock);
         Check(CommitUpgrade(root.c_str(), transaction) == 0 && !fs::exists(backup), "upgrade_commit_retries_only_backup_cleanup");
+        Check(UpgradeHash(root / kUpgradeEngines[0]) == hash32 && UpgradeHash(root / kUpgradeEngines[1]) == hash64,
+            "upgrade_verifies_both_new_engines_before_marking_committed");
         Check(UpgradeIni(root, L"Methods") == L"3" && UpgradeIni(root, L"Version") == target, "upgrade_retains_method_selection_at_commit");
         Check(ReadBytes(personal, 128) == Bytes("personal sentinel") && ReadBytes(external, 128) == Bytes("external CIN sentinel"),
             "upgrade_never_changes_personal_or_external_data");

@@ -112,7 +112,7 @@ namespace KeyKeyTSF
             diagnostics->selectionFetched = fetched;
             diagnostics->selectionRangePresent = selection.range != nullptr;
         }
-        if (FAILED(result) || fetched != 1 || !selection.range) {
+        if (result != S_OK || fetched != 1 || !selection.range) {
             if (selection.range)
                 selection.range->Release();
             property->Release();
@@ -156,11 +156,7 @@ namespace KeyKeyTSF
         }
         if (diagnostics)
             diagnostics->valueType = value.vt;
-        if (value.vt == VT_EMPTY) {
-            VariantClear(&value);
-            *policy = InputScopePolicy::Normal;
-            return finish(S_OK);
-        }
+        // VT_EMPTY is missing metadata. Only an explicit scope can lift protection.
         if (value.vt != VT_UNKNOWN || !value.punkVal) {
             VariantClear(&value);
             return finish(E_FAIL);
@@ -172,7 +168,7 @@ namespace KeyKeyTSF
         result = value.punkVal->QueryInterface(IID_ITfInputScope,
             reinterpret_cast<void**>(&inputScope));
         VariantClear(&value);
-        if (FAILED(result) || !inputScope) {
+        if (result != S_OK || !inputScope) {
             if (inputScope)
                 inputScope->Release();
             return finish(FAILED(result) ? result : E_FAIL);
@@ -184,10 +180,8 @@ namespace KeyKeyTSF
             diagnostics->stage = InputScopeReadStage::Scopes;
         result = inputScope->GetInputScopes(&scopes, &count);
         inputScope->Release();
-        if (SUCCEEDED(result) && (!count || scopes)) {
+        if (result == S_OK && count && scopes)
             *policy = ClassifyInputScopes(scopes, count);
-            result = S_OK;
-        }
         else if (SUCCEEDED(result))
             result = E_FAIL;
         CoTaskMemFree(scopes);

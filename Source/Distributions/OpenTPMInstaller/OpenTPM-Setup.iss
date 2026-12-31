@@ -52,7 +52,7 @@ CloseApplications=no
 AllowCancelDuringInstall=yes
 RestartApplications=no
 RestartIfNeededByRun=no
-SetupMutex=OpenTPM-RC1-Install
+SetupMutex=Global\OpenTPM-RC1-Install,OpenTPM-RC1-Install
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
 DisableReadyPage=no
@@ -72,7 +72,9 @@ OutputDir={#SetupOutput}
 #ifdef UiPreview
 OutputBaseFilename=OpenTPM-Setup-RC1-UI-Preview
 #else
-#ifdef RollbackFixture
+#ifdef UpgradeResumePackage
+OutputBaseFilename=OpenTPM-Upgrade-Resume
+#elif defined(RollbackFixture)
 OutputBaseFilename=OpenTPM-Setup-Rollback-Fixture
 #else
 OutputBaseFilename=OpenTPM-Setup-{#OPENTPM_VERSION_TEXT}
@@ -126,8 +128,8 @@ Name: "{app}\easy\LICENSES"; Flags: uninsalwaysuninstall
 Name: "{app}\easy\upstream"; Flags: uninsalwaysuninstall
 
 [Files]
-Source: "{#PackageRoot}\x86\KeyKeyTSF.dll"; DestDir: "{app}\x86"; Flags: ignoreversion uninsrestartdelete; Check: UpgradeNeedsFile
-Source: "{#PackageRoot}\x64\KeyKeyTSF.dll"; DestDir: "{app}\x64"; Flags: ignoreversion uninsrestartdelete; Check: UpgradeNeedsFile
+Source: "{#PackageRoot}\x86\KeyKeyTSF.dll"; DestDir: "{app}\x86"; Flags: ignoreversion uninsrestartdelete; Check: FreshInstallation
+Source: "{#PackageRoot}\x64\KeyKeyTSF.dll"; DestDir: "{app}\x64"; Flags: ignoreversion uninsrestartdelete; Check: FreshInstallation
 Source: "{#PackageRoot}\Cininput.exe"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete; Check: UpgradeNeedsFile
 Source: "{#PackageRoot}\OpenTPMUserSetup.exe"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete; Check: UpgradeNeedsFile
 Source: "{#PackageRoot}\runtime\*.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete; Check: UpgradeNeedsFile
@@ -147,6 +149,9 @@ Source: "{#PackageRoot}\upgrade-files.txt"; DestName: "OpenTPM-Upgrade-Files.txt
 Source: "{#PackageRoot}\OpenTPMUserSetup.exe"; DestName: "OpenTPM-User-Transaction.exe"; Flags: dontcopy
 Source: "{#PackageRoot}\x86\KeyKeyTSF.dll"; DestName: "OpenTPM-Rollback-x86.dll"; Flags: dontcopy
 Source: "{#PackageRoot}\x64\KeyKeyTSF.dll"; DestName: "OpenTPM-Rollback-x64.dll"; Flags: dontcopy
+#if defined(UpgradeResumeSource) && !defined(UiPreview)
+Source: "{#UpgradeResumeSource}"; DestName: "OpenTPM-Resume.exe"; Flags: dontcopy
+#endif
 
 [Icons]
 Name: "{code:MenuFolder}\由檔案更新.cin"; Filename: "{app}\Cininput.exe"; Parameters: "/update"; WorkingDir: "{app}"; IconFilename: "{app}\Cininput.exe"; Check: FreshInstallation

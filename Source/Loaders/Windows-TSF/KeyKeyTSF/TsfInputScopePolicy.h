@@ -17,6 +17,9 @@ namespace KeyKeyTSF
         switch (scope) {
         case IS_PASSWORD:
         case IS_NUMERIC_PASSWORD:
+        case IS_NUMERIC_PIN:
+        case IS_ALPHANUMERIC_PIN:
+        case IS_ALPHANUMERIC_PIN_SET:
         case IS_PRIVATE:
             return InputScopePolicy::Secure;
         case IS_DIGITS:

@@ -136,10 +136,15 @@ private:
     void UpdateCandidateWindow(TfEditCookie editCookie, ITfContext* context,
         const KeyKeyTSF::EngineState& state);
     enum class NativePopup { None, Hint, Candidate };
-    void SetNativePopup(NativePopup popup);
+    void SetNativePopup(NativePopup popup, bool afterCommit = false);
     bool IsCurrentPopup(ITfContext* context) const;
     void DismissNativePopup();
-    void TrackPopupLocation(bool reliable);
+    bool ResolvePopupAnchor(TfEditCookie cookie, ITfContext* context, KeyKeyTSF::PopupAnchor* anchor);
+    void TrackPopupLocation(bool positioned, const KeyKeyTSF::PopupAnchor& anchor);
+    void ClearPopupAnchor();
+    void InvalidatePopupPosition();
+    void DockInvalidatedPopup();
+    static LRESULT CALLBACK PopupMouseProc(int code, WPARAM message, LPARAM data);
     void SchedulePopupRecheck();
     void CancelPopupRecheck();
     HRESULT RequestPopupLayout();
@@ -173,7 +178,7 @@ private:
     bool SetSimplifiedOutput(bool enabled);
     bool ToggleFullWidthMode();
     bool CommitDirectKey(ITfContext* context, WPARAM virtualKey);
-    KeyKeyTSF::InputScopePolicy GetInputScopePolicy(ITfContext* context) const;
+    KeyKeyTSF::InputScopePolicy GetInputScopePolicy(ITfContext* context);
     bool IsDirectInputMode() const;
     bool IsSecureInputMode() const;
     void CancelCompositionForNativeKey(WPARAM virtualKey);
@@ -237,9 +242,12 @@ private:
     DWORD m_layoutCookie = TF_INVALID_COOKIE;
     PopupLayoutSession* m_pendingLayout = nullptr;
     HWND m_popupRecheckWindow = nullptr;
+    HHOOK m_popupMouseHook = nullptr;
+    bool m_popupInvalidated = false;
+    KeyKeyTSF::PopupAnchor m_popupLocation;
+    ULONGLONG m_popupRetryStart = 0;
     ULONGLONG m_popupRecheckDeadline = 0;
     unsigned int m_popupRechecks = 0;
-    bool m_popupFallback = false;
     ITfComposition* m_composition;
     std::vector<Microsoft::WRL::ComPtr<DeferredCommitEnd>> m_pendingCommitEnds;
     KeyKeyTSF::CinTableEngine m_cinEngine;

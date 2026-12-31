@@ -37,6 +37,17 @@ HINSTANCE WINAPI OpenTPMTestShellExecuteW(HWND, LPCWSTR, LPCWSTR, LPCWSTR, LPCWS
 
 using namespace OpenVanilla;
 
+namespace
+{
+    using KeyKeyTSF::PopupLocationState;
+    // Absolute offsets from the first unreliable position, shared by hint and list.
+    constexpr UINT kPopupRecheckOffsetsMs[] = { 80, 160 };
+    constexpr unsigned kPopupRecheckCount = ARRAYSIZE(kPopupRecheckOffsetsMs);
+    constexpr UINT kPopupLastRecheckMs = kPopupRecheckOffsetsMs[kPopupRecheckCount - 1];
+    constexpr UINT kPopupPositionInvalidated = WM_APP + 1;
+    thread_local KeyKeyTextService* g_popupMouseTarget = nullptr;
+}
+
 
 extern HINSTANCE g_moduleInstance;
 
@@ -416,13 +427,16 @@ public:
         KeyKeyTSF::ReadInputScopePolicyInEditSession(m_context.Get(), cookie, &policy);
         if (m_service->m_pendingLayout != this)
             return S_OK;
+        if (policy == KeyKeyTSF::InputScopePolicy::Secure) {
+            m_service->EnterDirectInputMode(m_context.Get(), policy);
+            return S_OK;
+        }
         if (policy != KeyKeyTSF::InputScopePolicy::Normal) {
             m_service->DismissNativePopup();
             return S_OK;
         }
         KeyKeyTSF::PopupAnchor anchor;
-        const bool found = m_service->m_popupAnchor.Resolve(
-            cookie, m_context.Get(), m_service->m_composition, &anchor);
+        const bool found = m_service->ResolvePopupAnchor(cookie, m_context.Get(), &anchor);
         if (m_service->m_pendingLayout != this || popup != m_service->m_nativePopup)
             return S_OK;
         bool positioned = false;
@@ -450,7 +464,7 @@ public:
         }
         if (m_service->m_pendingLayout == this) {
             m_service->m_pendingLayout = nullptr;
-            m_service->TrackPopupLocation(positioned && !anchor.atDocumentBottom);
+            m_service->TrackPopupLocation(positioned, anchor);
         }
         return S_OK;
     }
@@ -940,6 +954,7 @@ STDMETHODIMP KeyKeyTextService::Deactivate()
     decltype(m_pendingCommitEnds) pendingEnds;
     pendingEnds.swap(m_pendingCommitEnds);
     SetNativePopup(NativePopup::None);
+    ClearPopupAnchor();
     if (m_popupRecheckWindow) {
         DestroyWindow(m_popupRecheckWindow);
         UnregisterClassW(L"KeyKeyTSFPopupRecheck", g_moduleInstance);
@@ -1043,6 +1058,7 @@ STDMETHODIMP KeyKeyTextService::OnActivated(REFCLSID service, REFGUID profile, B
 void KeyKeyTextService::ClearEngineState()
 {
     SetNativePopup(NativePopup::None);
+    ClearPopupAnchor();
     KEYKEY_SHIFT_DIAGNOSTIC("Engine.Clear", m_stateGeneration, m_composition != nullptr);
     CancelErrorRecovery();
     m_errorRecoveryAttempted = false;
@@ -1504,15 +1520,16 @@ void KeyKeyTextService::LogDiagnosticEvent([[maybe_unused]] const char* eventNam
 }
 
 KeyKeyTSF::InputScopePolicy KeyKeyTextService::GetInputScopePolicy(
-    ITfContext* context) const
+    ITfContext* context)
 {
     if (m_secureActivation)
         return KeyKeyTSF::InputScopePolicy::Secure;
     if (!context)
         return KeyKeyTSF::InputScopePolicy::Normal;
-    // A reused browser context may now refer to a different DOM field.
-    // Failed reads must not carry a previous field's restriction forward.
-    const KeyKeyTSF::InputScopePolicy fallback = KeyKeyTSF::InputScopePolicy::Normal;
+    // A browser may reuse this context. Wait for an explicit new scope before
+    // leaving a protected field. Ordinary numeric fields keep their old fallback.
+    const auto fallback = context == m_focusedContext && IsSecureInputMode()
+        ? KeyKeyTSF::InputScopePolicy::Secure : KeyKeyTSF::InputScopePolicy::Normal;
 #if defined(KEYKEY_TSF_SHIFT_DIAGNOSTICS)
     KEYKEY_SHIFT_DIAGNOSTIC("Scope.Query.Before", g_commitDiagnosticDepth, m_stateGeneration);
     KeyKeyTSF::InputScopeReadDiagnostics diagnostics;
@@ -1535,6 +1552,9 @@ KeyKeyTSF::InputScopePolicy KeyKeyTextService::GetInputScopePolicy(
     const KeyKeyTSF::InputScopePolicy policy = KeyKeyTSF::ReadInputScopePolicy(context, m_clientId,
         fallback);
 #endif
+    // A menu or language-bar query can be the first successful password read.
+    if (policy == KeyKeyTSF::InputScopePolicy::Secure && context == m_focusedContext)
+        EnterDirectInputMode(context, policy);
     return policy;
 }
 
@@ -1542,8 +1562,7 @@ KeyKeyTSF::InputScopePolicy KeyKeyTextService::GetInputScopePolicy(
 void KeyKeyTextService::LogInputScopeDiagnostics(KeyKeyTSF::InputScopePolicy policy,
     const KeyKeyTSF::InputScopeReadDiagnostics& diagnostics) const
 {
-    if (m_secureActivation ||
-        (diagnostics.readSucceeded && policy == KeyKeyTSF::InputScopePolicy::Secure))
+    if (IsSecureInputMode() || policy == KeyKeyTSF::InputScopePolicy::Secure)
         return;
     char snapshot[1024] = {};
     if (SUCCEEDED(StringCchPrintfA(snapshot, ARRAYSIZE(snapshot),
@@ -1605,17 +1624,17 @@ void KeyKeyTextService::EnterDirectInputMode(ITfContext* context,
 {
     if (policy != KeyKeyTSF::InputScopePolicy::Secure)
         KEYKEY_SHIFT_DIAGNOSTIC("Mode.Direct", static_cast<int>(policy), static_cast<int>(m_inputScopePolicy));
-    if (policy == KeyKeyTSF::InputScopePolicy::Normal ||
+    if (context != m_focusedContext || policy == KeyKeyTSF::InputScopePolicy::Normal ||
         m_inputScopePolicy == policy)
         return;
 
     // Secure and numeric-only fields bypass the legacy engine. They do not
     // share a privacy classification: only Secure suppresses diagnostics.
+    m_inputScopePolicy = policy;
     ClearEngineState();
     DeactivateActiveEngine();
     m_shiftDownTick = 0;
     m_shiftWasUsed = false;
-    m_inputScopePolicy = policy;
     if (context && m_composition)
         RequestCompositionCancellation(context);
     if (m_isActive && m_outputStateItem)
@@ -1865,6 +1884,8 @@ bool KeyKeyTextService::CommitDirectKey(ITfContext* context, WPARAM virtualKey)
 
 void KeyKeyTextService::CancelCompositionForNativeKey(WPARAM virtualKey)
 {
+    if (KeyKeyTSF::IsNativeApplicationKey(virtualKey))
+        InvalidatePopupPosition();
     if (DiscardErrorRecoveryKey(virtualKey))
         return;
     switch (virtualKey) {
@@ -2153,6 +2174,8 @@ STDMETHODIMP KeyKeyTextService::OnKeyDown(ITfContext* context, WPARAM wParam,
         return S_OK;
 
     SetFocusedContext(context);
+    if (KeyKeyTSF::IsNativeApplicationKey(wParam))
+        InvalidatePopupPosition();
 
     const KeyKeyTSF::InputScopePolicy inputScopePolicy = GetInputScopePolicy(context);
     if (inputScopePolicy != KeyKeyTSF::InputScopePolicy::Normal) {
@@ -2586,9 +2609,10 @@ HRESULT KeyKeyTextService::ApplyEngineState(TfEditCookie editCookie, ITfContext*
         return S_OK;
     }
 
-    KeyKeyTSF::InputScopePolicy policy = m_secureActivation
+    // A queued write cannot end secure mode or submit text from an earlier field.
+    KeyKeyTSF::InputScopePolicy policy = IsSecureInputMode()
         ? KeyKeyTSF::InputScopePolicy::Secure : KeyKeyTSF::InputScopePolicy::Normal;
-    if (!m_secureActivation) {
+    if (policy != KeyKeyTSF::InputScopePolicy::Secure) {
 #if defined(KEYKEY_TSF_SHIFT_DIAGNOSTICS)
         KEYKEY_SHIFT_DIAGNOSTIC("Scope.Apply.Before", g_commitDiagnosticDepth, m_stateGeneration);
         KeyKeyTSF::InputScopeReadDiagnostics diagnostics;
@@ -2623,6 +2647,13 @@ HRESULT KeyKeyTextService::ApplyEngineState(TfEditCookie editCookie, ITfContext*
     HRESULT hr = CommitText(editCookie, context, committedText.c_str(), textAccepted, state.candidateCommitted);
     if (FAILED(hr))
         return hr;
+
+    if (!committedText.empty() && context == m_focusedContext && stateGeneration == m_stateGeneration) {
+        if (state.candidateCommitted && m_nativePopup != NativePopup::None)
+            SetNativePopup(NativePopup::None, true);
+        else
+            ClearPopupAnchor();
+    }
 
     // Table radicals stay in the hint window until a candidate is confirmed.
     // Keep the document selection unchanged while the user enters a code.
@@ -2659,7 +2690,7 @@ void KeyKeyTextService::UpdateCompositionHint(TfEditCookie editCookie, ITfContex
 
     SetNativePopup(NativePopup::Hint);
     KeyKeyTSF::PopupAnchor anchor;
-    const bool positioned = m_popupAnchor.Resolve(editCookie, context, m_composition, &anchor) &&
+    const bool positioned = ResolvePopupAnchor(editCookie, context, &anchor) &&
         m_compositionHintWindow.Update(state.compositionText, anchor.caret, nullptr,
             state.compositionError, anchor.owner, anchor.Dock());
     if (positioned) {
@@ -2669,7 +2700,7 @@ void KeyKeyTextService::UpdateCompositionHint(TfEditCookie editCookie, ITfContex
         CancelErrorRecovery();
         m_compositionHintWindow.Hide();
     }
-    TrackPopupLocation(positioned && !anchor.atDocumentBottom);
+    TrackPopupLocation(positioned, anchor);
 }
 
 void KeyKeyTextService::UpdateCandidateWindow(TfEditCookie editCookie, ITfContext* context,
@@ -2727,11 +2758,11 @@ void KeyKeyTextService::UpdateCandidateWindow(TfEditCookie editCookie, ITfContex
 
     SetNativePopup(NativePopup::Candidate);
     KeyKeyTSF::PopupAnchor anchor;
-    const bool positioned = m_popupAnchor.Resolve(editCookie, context, m_composition, &anchor) &&
+    const bool positioned = ResolvePopupAnchor(editCookie, context, &anchor) &&
         m_candidateWindow.Update(state, anchor.caret, anchor.owner, anchor.Dock(), anchor.Document());
     if (!positioned)
         m_candidateWindow.Hide();
-    TrackPopupLocation(positioned && !anchor.atDocumentBottom);
+    TrackPopupLocation(positioned, anchor);
 }
 
 void KeyKeyTextService::EndCandidateUiElement()
@@ -2814,17 +2845,24 @@ void KeyKeyTextService::OnCandidateUiVisibilityChanged(bool shown)
     }
 }
 
-void KeyKeyTextService::SetNativePopup(NativePopup popup)
+void KeyKeyTextService::SetNativePopup(NativePopup popup, bool afterCommit)
 {
-    if (popup == m_nativePopup && popup != NativePopup::None)
+    if (popup == m_nativePopup)
         return;
     m_nativePopup = popup;
+    // The old edit session cannot reposition the new window. The same
+    // composition still owns the original clock and remaining attempts.
     m_pendingLayout = nullptr;
-    m_popupFallback = false;
+    if (popup != NativePopup::None)
+        return;
+    if (afterCommit && m_popupLocation.state == PopupLocationState::Reliable && !m_popupInvalidated)
+        m_popupAnchor.ForgetInsertion();
+    else
+        ClearPopupAnchor();
+    m_popupLocation = {};
+    m_popupRetryStart = 0;
     m_popupRechecks = 0;
     CancelPopupRecheck();
-    if (popup == NativePopup::None)
-        m_popupAnchor.Clear();
 }
 
 bool KeyKeyTextService::IsCurrentPopup(ITfContext* context) const
@@ -2860,25 +2898,95 @@ void KeyKeyTextService::DismissNativePopup()
     CancelErrorRecovery();
 }
 
-void KeyKeyTextService::TrackPopupLocation(bool reliable)
+void KeyKeyTextService::ClearPopupAnchor()
 {
-    if (reliable) {
-        m_popupFallback = false;
+    if (m_popupMouseHook) {
+        g_popupMouseTarget = nullptr;
+        UnhookWindowsHookEx(m_popupMouseHook);
+        m_popupMouseHook = nullptr;
+    }
+    m_popupInvalidated = false;
+    m_popupAnchor.Clear();
+}
+
+void KeyKeyTextService::InvalidatePopupPosition()
+{
+    if (m_popupInvalidated || !m_popupAnchor.HasPosition())
+        return;
+    // Do not enter TSF, reposition a click target or release COM objects in a mouse callback.
+    m_popupInvalidated = true;
+    if (m_popupRecheckWindow && m_nativePopup != NativePopup::None)
+        PostMessageW(m_popupRecheckWindow, kPopupPositionInvalidated, 0, 0);
+}
+
+LRESULT CALLBACK KeyKeyTextService::PopupMouseProc(int code, WPARAM message, LPARAM data)
+{
+    if (code == HC_ACTION && g_popupMouseTarget) {
+        switch (message) {
+        case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN: case WM_XBUTTONDOWN:
+        case WM_LBUTTONDBLCLK: case WM_RBUTTONDBLCLK: case WM_MBUTTONDBLCLK: case WM_XBUTTONDBLCLK:
+        case WM_NCLBUTTONDOWN: case WM_NCRBUTTONDOWN: case WM_NCMBUTTONDOWN: case WM_NCXBUTTONDOWN:
+        case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL:
+            g_popupMouseTarget->InvalidatePopupPosition();
+            break;
+        }
+    }
+    return CallNextHookEx(nullptr, code, message, data);
+}
+
+bool KeyKeyTextService::ResolvePopupAnchor(TfEditCookie cookie, ITfContext* context,
+    KeyKeyTSF::PopupAnchor* anchor)
+{
+    if (m_popupInvalidated)
+        ClearPopupAnchor();
+    // The deadlines limit automatic reads. Resolve still validates the saved
+    // position against current view geometry after the last read.
+    const bool canCompensate = m_popupMouseHook != nullptr;
+    const bool found = m_popupAnchor.Resolve(cookie, context, m_composition, anchor, canCompensate);
+    if (anchor->state != PopupLocationState::Reliable && !m_popupRetryStart)
+        m_popupRetryStart = GetTickCount64();
+    return found;
+}
+
+void KeyKeyTextService::TrackPopupLocation(bool positioned, const KeyKeyTSF::PopupAnchor& anchor)
+{
+    m_popupLocation = positioned ? anchor : KeyKeyTSF::PopupAnchor{};
+    if (m_popupLocation.state == PopupLocationState::Reliable) {
         CancelPopupRecheck();
+        // Observe only the editor's own UI thread while it has a reusable anchor.
+        // Hosts that disallow this keep strict placement and the document fallback.
+        if (m_popupAnchor.HasPosition() && !g_popupMouseTarget) {
+            m_popupMouseHook = SetWindowsHookExW(WH_MOUSE, PopupMouseProc, nullptr, GetCurrentThreadId());
+            if (m_popupMouseHook)
+                g_popupMouseTarget = this;
+        }
+        return;
     }
-    else {
-        m_popupFallback = true;
-        SchedulePopupRecheck();
-    }
+    if (m_popupLocation.state == PopupLocationState::Fallback)
+        ClearPopupAnchor();
+    if (!m_popupRetryStart)
+        m_popupRetryStart = GetTickCount64();
+    SchedulePopupRecheck();
+}
+
+void KeyKeyTextService::DockInvalidatedPopup()
+{
+    if (m_popupLocation.state != PopupLocationState::Compensating ||
+        !IsCurrentPopup(m_focusedContext))
+        return;
+    // An input action invalidated this provisional position.
+    m_popupLocation.state = PopupLocationState::Fallback;
+    auto& anchor = m_popupLocation;
+    if (m_nativePopup == NativePopup::Candidate)
+        m_candidateWindow.Reposition(anchor.caret, anchor.owner, anchor.Dock(), anchor.Document());
+    else if (m_nativePopup == NativePopup::Hint)
+        m_compositionHintWindow.Reposition(anchor.caret, anchor.owner, anchor.Dock());
 }
 
 void KeyKeyTextService::SchedulePopupRecheck()
 {
-    // Two delayed opportunities per popup round, with time for the host
-    // to finish layout between the completed attempts.
-    constexpr UINT delays[] = { 80, 160 };
-    if (!m_popupFallback || m_popupRechecks >= ARRAYSIZE(delays) ||
-        m_popupRecheckDeadline || m_pendingLayout ||
+    if (m_popupLocation.state == PopupLocationState::Reliable || m_popupRechecks >= kPopupRecheckCount ||
+        m_popupRecheckDeadline || !m_popupRetryStart ||
         !m_isActive || !m_focusedContext || m_nativePopup == NativePopup::None)
         return;
     if (!m_popupRecheckWindow) {
@@ -2891,9 +2999,11 @@ void KeyKeyTextService::SchedulePopupRecheck()
         m_popupRecheckWindow = CreateWindowExW(0, windowClass.lpszClassName, L"", 0,
             0, 0, 0, 0, HWND_MESSAGE, nullptr, g_moduleInstance, this);
     }
-    const UINT delay = delays[m_popupRechecks];
+    const ULONGLONG deadline = m_popupRetryStart + kPopupRecheckOffsetsMs[m_popupRechecks];
+    const ULONGLONG now = GetTickCount64();
+    const UINT delay = deadline > now ? static_cast<UINT>(deadline - now) : 1;
     if (m_popupRecheckWindow && SetTimer(m_popupRecheckWindow, 1, delay, nullptr))
-        m_popupRecheckDeadline = GetTickCount64() + delay;
+        m_popupRecheckDeadline = deadline;
 }
 
 void KeyKeyTextService::CancelPopupRecheck()
@@ -2917,6 +3027,14 @@ LRESULT CALLBACK KeyKeyTextService::PopupRecheckWindowProc(HWND window, UINT mes
         service->m_popupRecheckDeadline = 0;
         SetWindowLongPtrW(window, GWLP_USERDATA, 0);
     }
+    if (message == kPopupPositionInvalidated && service && service->m_popupInvalidated) {
+        service->AddRef();
+        service->ClearPopupAnchor();
+        service->DockInvalidatedPopup();
+        service->RequestPopupLayout();
+        service->Release();
+        return 0;
+    }
     if (message == WM_TIMER && wParam == 1 && service) {
         service->AddRef();
         service->OnPopupRecheck();
@@ -2932,27 +3050,36 @@ void KeyKeyTextService::OnPopupRecheck()
     if (!m_popupRecheckDeadline || GetTickCount64() < m_popupRecheckDeadline)
         return;
     CancelPopupRecheck();
-    if (!m_popupFallback || m_popupRechecks >= 2 || m_pendingLayout)
+    if (m_popupLocation.state == PopupLocationState::Reliable || m_popupRechecks >= kPopupRecheckCount)
         return;
     ++m_popupRechecks;
+    // If the host processed both deadlines late, issue just one fresh read.
+    if (GetTickCount64() >= m_popupRetryStart + kPopupLastRecheckMs)
+        m_popupRechecks = kPopupRecheckCount;
     RequestPopupLayout();
+    SchedulePopupRecheck();
 }
 
 void CALLBACK KeyKeyTextService::PopupDisplayChangedHandler(void* context)
 {
     auto service = static_cast<KeyKeyTextService*>(context);
     service->AddRef();
-    service->m_popupAnchor.Clear();
+    service->ClearPopupAnchor();
     service->RequestPopupLayout();
     service->Release();
 }
 
-STDMETHODIMP KeyKeyTextService::OnLayoutChange(ITfContext* context, TfLayoutCode,
+STDMETHODIMP KeyKeyTextService::OnLayoutChange(ITfContext* context, TfLayoutCode code,
     ITfContextView*)
 {
     if (!context || context != m_focusedContext)
         return S_OK;
-    m_popupAnchor.Clear();
+    // A relayout can make the old rectangle provisional, even for the same
+    // insertion. Resolve still checks view, viewport, focus, monitor and DPI.
+    if (code == TF_LC_CHANGE)
+        m_popupAnchor.ForgetInsertion();
+    else
+        ClearPopupAnchor();
     return RequestPopupLayout();
 }
 

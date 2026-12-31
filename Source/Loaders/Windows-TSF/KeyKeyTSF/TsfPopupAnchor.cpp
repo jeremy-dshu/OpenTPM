@@ -73,7 +73,7 @@ namespace
 }
 
 bool KeyKeyTSF::TsfPopupAnchor::Resolve(TfEditCookie cookie, ITfContext* context,
-    ITfComposition* composition, PopupAnchor* result)
+    ITfComposition* composition, PopupAnchor* result, bool allowCompensation)
 {
     *result = {};
     ComPtr<ITfContextView> view;
@@ -148,6 +148,7 @@ bool KeyKeyTSF::TsfPopupAnchor::Resolve(TfEditCookie cookie, ITfContext* context
     HMONITOR monitor = exact ? CaretMonitor(caret) : CaretMonitor(m_caret);
     bool haveWork = monitor && GetMonitorInfoW(monitor, &info);
     if (exact) {
+        result->state = PopupLocationState::Reliable;
         result->caret = caret;
         Clear();
         if (haveDocument && identity && haveWork) {
@@ -170,9 +171,17 @@ bool KeyKeyTSF::TsfPopupAnchor::Resolve(TfEditCookie cookie, ITfContext* context
         monitor == m_monitor && haveWork && EqualRect(&info.rcWork, &m_work) &&
         CaretFits(m_caret, bounds)) {
         BOOL sameInsertion = FALSE;
-        if (location && m_insertion &&
-            SUCCEEDED(location->IsEqualStart(cookie, m_insertion.Get(), TF_ANCHOR_START, &sameInsertion))
-            && sameInsertion) {
+        const bool compared = location && m_insertion &&
+            SUCCEEDED(location->IsEqualStart(cookie, m_insertion.Get(), TF_ANCHOR_START, &sameInsertion));
+        if (compared && sameInsertion) {
+            result->state = PopupLocationState::Reliable;
+            result->caret = m_caret;
+            return true;
+        }
+        // Between the strict insertion check and docking, keep feedback visible
+        // near the last real caret. Never override a known change of insertion.
+        if (!compared && allowCompensation) {
+            result->state = PopupLocationState::Compensating;
             result->caret = m_caret;
             return true;
         }
@@ -185,6 +194,6 @@ bool KeyKeyTSF::TsfPopupAnchor::Resolve(TfEditCookie cookie, ITfContext* context
     // editor's work area or the primary work area.
     if (haveDocument)
         result->caret = { document.left, document.bottom - 1, document.left, document.bottom };
-    result->atDocumentBottom = true;
+    result->state = PopupLocationState::Fallback;
     return true;
 }

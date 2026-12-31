@@ -90,7 +90,11 @@ if($LASTEXITCODE -ne 0) {throw 'Input method manager compilation failed.'}
 if($LASTEXITCODE -ne 0) {throw 'Removal wizard compilation failed.'}
 & (Join-Path $PSScriptRoot 'Write-UpgradePlan.ps1') -PackageRoot $package
 $common += '/DUpgradePlanSHA256=' + (Get-FileHash -LiteralPath (Join-Path $package 'upgrade-files.txt') -Algorithm SHA256).Hash
-& $InnoCompiler @common "/DSetupOutput=$output" (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss')
+& $InnoCompiler @common /DUpgradeResumePackage "/DSetupOutput=$output" (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss')
+if($LASTEXITCODE -ne 0) {throw 'Reboot continuation installer compilation failed.'}
+$resume=Join-Path $output 'OpenTPM-Upgrade-Resume.exe'
+$resumeHash=(Get-FileHash -LiteralPath $resume -Algorithm SHA256).Hash
+& $InnoCompiler @common "/DUpgradeResumeSource=$resume" "/DUpgradeResumeSHA256=$resumeHash" "/DSetupOutput=$output" (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss')
 if($LASTEXITCODE -ne 0) {throw 'Production installer compilation failed.'}
 & $InnoCompiler @common /DUiPreview "/DSetupOutput=$output" (Join-Path $PSScriptRoot 'OpenTPM-Setup.iss')
 if($LASTEXITCODE -ne 0) {throw 'Non-installing UI verification build failed.'}
@@ -107,6 +111,7 @@ $files=@(Get-ChildItem -LiteralPath $package -Recurse -File | ForEach-Object {
 })
 $manifest=[ordered]@{Version=$releaseVersion;FileVersion=$releaseVersion;PackageRoot=$package;OutputDirectory=$output;Compiler=$InnoCompiler;
     DictionarySources=$sources;Files=$files;InstallerSHA256=(Get-FileHash -LiteralPath (Join-Path $output "OpenTPM-Setup-$releaseVersion.exe") -Algorithm SHA256).Hash;
+    UpgradeResumeSHA256=$resumeHash;
     ActualInstallExecuted=$false;ActualUninstallExecuted=$false}
 $manifest | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $output 'manifest.json') -Encoding utf8
 $manifest | ConvertTo-Json -Depth 2

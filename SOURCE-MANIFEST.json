@@ -1,6 +1,6 @@
 {
-  "Version": "1.4.26.1",
-  "SourceRelease": "release-1.4.26.1-20261212",
+  "Version": "1.5.29.2",
+  "SourceRelease": "release-1.5.29.2-20261230",
   "OriginalSourceFiles": 217,
   "OriginalSourceContentsUnchanged": true,
   "Files": [
@@ -46,8 +46,8 @@
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/Build-Setup.ps1",
-      "Bytes": 8933,
-      "SHA256": "002F5FD2C1E8169B6A72F327F2AE36FB66CCE4D5709207046A6C7770AF7E7DD9"
+      "Bytes": 9365,
+      "SHA256": "C182374FEBBA831F816673CF5D85F4ABEE75711422DC74AE5ED1CE8D5DD90E8F"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/Build-Uninstall-Preview.ps1",
@@ -101,13 +101,13 @@
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Setup-Transaction.iss",
-      "Bytes": 17121,
-      "SHA256": "073433E6884386FF406AB8986C0E9DCF6CC2DECEDAA3435019D9F82957927688"
+      "Bytes": 17863,
+      "SHA256": "6EB7B07DC4D9BD234D57F17AC86A1282BECFA2D20A7EBE623DC5AA0707ED3604"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Setup.iss",
-      "Bytes": 21363,
-      "SHA256": "DAED274B0EC8BE54132A2028F1DE6C19116DC7EA27F432F2A43094B0193E923A"
+      "Bytes": 21620,
+      "SHA256": "8D091E2CDCA9F5339C00AF2881DF0D10C1832BD123D522864DCD8A3CA246E233"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Uninstall-Events.iss",
@@ -131,8 +131,8 @@
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Upgrade.iss",
-      "Bytes": 6631,
-      "SHA256": "2680D454CC916A050AD91905786FF277F0D0C4D43D3A821F6D91DA0FD58FA0C6"
+      "Bytes": 7872,
+      "SHA256": "45A6CFAFAE945F3265789DC1E4CE052A6188CA0C6308FEE820E557397E94C288"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/OpenTPM-Wizard-Logo.iss",
@@ -146,8 +146,8 @@
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/README.md",
-      "Bytes": 7841,
-      "SHA256": "534DC894ADB41704C5563EE7E639E3B10D24A6C339A737D99B2D502A40D9597C"
+      "Bytes": 8014,
+      "SHA256": "DA685167EDE3FDB20F850B772C4D26A63C543CE0C11226A28269695653B7E83E"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/ReleaseNotices/INSTALL-NOTICE.txt",
@@ -216,8 +216,8 @@
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/Test-Upgrade.ps1",
-      "Bytes": 21083,
-      "SHA256": "15B1C9C8A131B10478FD0AF6D685CAF454EE44CBEBBCD32791A36F5866372B41"
+      "Bytes": 22731,
+      "SHA256": "DEF8DC813100208126693D057D84C017239A8DD399B2B190EBB68D6495E609AF"
     },
     {
       "Path": "Source/Distributions/OpenTPMInstaller/Write-RemovalManifest.ps1",
@@ -751,13 +751,13 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUpgrade.h",
-      "Bytes": 33783,
-      "SHA256": "8D2C45E7DEF9165C8187B2F2BAE175074E4469F231429FCF87E81AEE79E6C340"
+      "Bytes": 46832,
+      "SHA256": "243FFE4D62F2A388FA557710F3F0616BE6715EC7590669E994C15D5AAD7A1E70"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUpgradeTest.h",
-      "Bytes": 12273,
-      "SHA256": "DFC8CB25378BA0532F096FB0D59ADBB44C90A0BF0F136B7A50790CFB848E39BA"
+      "Bytes": 14658,
+      "SHA256": "CE314F43DA32D56AA60329C7F0E0F86AD4974FB304D64257015CE3A1942AA810"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserInputRemoval.h",
@@ -766,8 +766,8 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetup.cpp",
-      "Bytes": 33361,
-      "SHA256": "91D2404DD58F4CD5DB2AE4465645BE7901C0078DED3BC439FB4019EE95100284"
+      "Bytes": 33389,
+      "SHA256": "4A16C323711155B7F3E2A780499C6E5E8DC88930CFE826785E249565BC5E8FEF"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMUserSetup.rc",
@@ -787,7 +787,7 @@
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMVersion.h",
       "Bytes": 246,
-      "SHA256": "4155ACBD15C0B13400901D216F654E87839AA092C743D7CD38E76EBD33472277"
+      "SHA256": "58D0277AF0FF479FDE37349B6350D154AAC24A7B332C40F1600C73E49F43AB34"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/OpenTPMVersionResource.rc2",
@@ -806,8 +806,8 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/README.md",
-      "Bytes": 5619,
-      "SHA256": "BCFCA4AF1D851BCA894C39D7F87181A75B10F9D03AB2C49488C3E50287465E93"
+      "Bytes": 6996,
+      "SHA256": "D46559E7DFE3DFCD43A3258489A9157AE1559D609FEB46EDC6B0D613390E5557"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/RegistrationRollback-Verification-20261021.md",
@@ -831,8 +831,8 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfCompositionRecoveryTest.cpp",
-      "Bytes": 40653,
-      "SHA256": "65EE85B9532EC0A10EE2032185C0747B2E3E97DB0CED396240A01D145E196D0D"
+      "Bytes": 49759,
+      "SHA256": "83E1D435A53B4A084E146FF5306BB591FE4DB936BD9BC6C8FA163859E4F5EF69"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfEngineSelector.cpp",
@@ -896,18 +896,18 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeCompatibilityTest.cpp",
-      "Bytes": 12427,
-      "SHA256": "9B0E60DD152D8A9500F5608B445FF0345C3C7F50BA470E611F4273EB083D5946"
+      "Bytes": 13825,
+      "SHA256": "DEC3F69A1786E13546CF9CE153CCD1E8E29284D324FE76232262846023245DD6"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopePolicy.h",
-      "Bytes": 1096,
-      "SHA256": "5095F81BC590AC72886AEFF034DF6FC98AF249AB8E4EE2F845D4E9601322091F"
+      "Bytes": 1197,
+      "SHA256": "3B4769A7D1F1C206B63233D4B6D7D76CE14A023CDC268595AAC11BB360249AB4"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopePolicyTest.cpp",
-      "Bytes": 1086,
-      "SHA256": "ECB6C3C5A7FB0C444AE7510DBBEBE8A743BDCED98553F6D08F369769E2287742"
+      "Bytes": 1661,
+      "SHA256": "80EC25ECAF27704A79DF00F8674FE1F27BFFC8CBBDA51CCEBF15051EEB4DB86E"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolver.cpp",
@@ -916,13 +916,13 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolver.h",
-      "Bytes": 12352,
-      "SHA256": "7ECD27D30E3CC97D9A290D2A1BBBE1583533CB747728A7C6359F4594336F6F08"
+      "Bytes": 12225,
+      "SHA256": "9FCA960E40D3EB6932A7B496E76515F73C10DEBDD3B1F65FEF6534C3EF6BA710"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfInputScopeResolverTest.cpp",
-      "Bytes": 31135,
-      "SHA256": "C12186A62D25A13554736E9AE3ED3700D76DB394104561B554DCEFAC22988F08"
+      "Bytes": 31246,
+      "SHA256": "81FEF94A219CD4BC75B59D9D1ABC64B91F215FE2A4F0075E465D24D7249541A0"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfKeyRouting.h",
@@ -956,13 +956,13 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfPopupAnchor.cpp",
-      "Bytes": 7417,
-      "SHA256": "3EE6F4E3B6C9EE3848A179A4FD9E4D1122EC3254516C0EE4A59F46722EF3A281"
+      "Bytes": 7936,
+      "SHA256": "EA93CA42B5FE6B347BF6B98B697EF8A281A8E5B1E80AC9DB1C433B6DDFD60705"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfPopupAnchor.h",
-      "Bytes": 1040,
-      "SHA256": "A9D83FFA8ED31C6D812FCC30AA65D18A4D5645CC8AD10A2081CD2D81EAA9F423"
+      "Bytes": 1397,
+      "SHA256": "6A47E52FBF1F9ED7F16A1E8A8F951A303779C71FBA0C14A20BC66CB9BF8594D2"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfProfileNameTest.cpp",
@@ -1001,13 +1001,13 @@
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTextService.cpp",
-      "Bytes": 121540,
-      "SHA256": "FBA670347621DC48FE3E845629EE087A715F10BEEC1FF1835FF27CC1460963B4"
+      "Bytes": 127474,
+      "SHA256": "B662D49576EA940D4375DF515FA4A954676D3029DABCCA5B1C5FA7CAE131A78F"
     },
     {
       "Path": "Source/Loaders/Windows-TSF/KeyKeyTSF/TsfTextService.h",
-      "Bytes": 12501,
-      "SHA256": "DE60C08FDA5A35BA36AFEC0E566A056F9B0021E023BA0ECE1C13F1BFE8DA6FD9"
+      "Bytes": 12975,
+      "SHA256": "86247D1142383EDC6597839F56E38E3196EF718D6BB292EE424E1CDF1BD6204C"
     },
     {
       "Path": "Source/ModulePackages/OVOFHanConvert/OVOFHanConvert.h",

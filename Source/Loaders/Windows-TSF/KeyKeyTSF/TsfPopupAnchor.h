@@ -4,14 +4,16 @@
 
 namespace KeyKeyTSF
 {
+    enum class PopupLocationState { Reliable, Compensating, Fallback };
+
     struct PopupAnchor
     {
         HWND owner = nullptr;
         RECT caret = {};
         RECT document = {};
         bool haveDocument = false;
-        bool atDocumentBottom = false;
-        const RECT* Dock() const { return atDocumentBottom ? &document : nullptr; }
+        PopupLocationState state = PopupLocationState::Fallback;
+        const RECT* Dock() const { return state == PopupLocationState::Fallback ? &document : nullptr; }
         const RECT* Document() const { return haveDocument ? &document : nullptr; }
     };
 
@@ -19,8 +21,11 @@ namespace KeyKeyTSF
     {
     public:
         bool Resolve(TfEditCookie cookie, ITfContext* context, ITfComposition* composition,
-            PopupAnchor* result);
-        void Clear() { m_view.Reset(); m_insertion.Reset(); }
+            PopupAnchor* result, bool allowCompensation = false);
+        // A commit moves the insertion point. Its old rectangle is only a visual hint.
+        void ForgetInsertion() { m_insertion.Reset(); }
+        void Clear() { m_view.Reset(); ForgetInsertion(); }
+        bool HasPosition() const { return m_view != nullptr; }
     private:
         Microsoft::WRL::ComPtr<IUnknown> m_view;
         Microsoft::WRL::ComPtr<ITfRange> m_insertion;
