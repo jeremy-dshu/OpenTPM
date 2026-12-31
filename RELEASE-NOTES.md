@@ -1,4 +1,4 @@
-# OpenTPM 1.5.29.2
+# OpenTPM 1.5.29.2 正式版
 
 [安裝檔](https://github.com/jeremy-dshu/OpenTPM/releases/download/v1.5.29.2/OpenTPM-Setup-1.5.29.2.exe) · [SHA-256](https://github.com/jeremy-dshu/OpenTPM/releases/download/v1.5.29.2/SHA256.txt)
 

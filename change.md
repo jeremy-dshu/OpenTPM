@@ -2,6 +2,8 @@
 
 ## v1.5.29.2
 
+[正式版發行與下載](https://github.com/jeremy-dshu/OpenTPM/releases/tag/v1.5.29.2)
+
 2026.12.31 Jeremy Dshu
 
 ### 改善候選窗跳動
